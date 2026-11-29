@@ -37,9 +37,11 @@
 <div class="node-label">كورس TEFL العملي ٣٧: استخدام الأغاني في الفصل</div>
 </div>
 </div>
-<h2 style="margin:22px 0 8px">بعد الدروس</h2><div class="card fade" style="display:block;text-align:center;padding:18px"><p>اختبار وتدريب الوحدة قريبًا.</p></div>
+<h2 style="margin:22px 0 8px">بعد الدروس</h2><div id="steps"><a class="card fade modstep" data-k="t" href="exam.html?m=tefl2-u10&amp;k=t"><span class="icon c-purple"><span class="em">📝</span></span><span><h2>اختبار الوحدة</h2><span class="sub" data-sub></span></span></a>
+<a class="card fade modstep" data-k="p" href="exam.html?m=tefl2-u10&amp;k=p"><span class="icon c-purple"><span class="em">🎯</span></span><span><h2>تدريب على أسئلة الوحدة</h2><span class="sub" data-sub></span></span></a>
+</div>
 </main>
 <footer class="footer">دروس جديدة بتتضاف باستمرار <span class="em">💚</span></footer>
 <script src="assets/app.js"></script>
-<script src="assets/modules.js"></script>
+<script src="assets/modules.js"></script><script>(function(){var M=(window.MODULES||[]).filter(function(x){return x.id==="tefl2-u10"})[0];if(!M)return;var s=state(),ex=(s.exams||{});document.querySelectorAll(".modstep").forEach(function(a){var k=a.dataset.k,sub=a.querySelector("[data-sub]"),b=(ex["mod:"+M.id]||{}).best;if(k==="p")sub.textContent="تدريب بتصحيح بعد كل سؤال، والغلط بيروح للمراجعة";else sub.textContent=b>=70?"✅ نجحت (أفضل نتيجة "+b+"%)":"سؤال في كل شاشة ومن غير تصحيح لحد النهاية. النجاح من 70%"+(b!=null?" · أفضل نتيجة "+b+"%":"")})})()</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})</script></body></html>
