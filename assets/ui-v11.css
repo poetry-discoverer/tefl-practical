@@ -382,3 +382,4 @@ header.topbar .logo,header.topbar a.logo:visited{color:#fff!important;-webkit-te
 .navrow .btn{flex:1 1 0!important;min-width:0!important;white-space:nowrap!important;padding-inline:8px!important;font-size:.8rem!important;justify-content:center}
 .praise{pointer-events:none!important}
 .praise .px{pointer-events:auto!important}
+.lesson-head.lesson-head>p{color:rgba(255,255,255,.92)!important}.lesson-head.lesson-head .tags *,.lesson-head.lesson-head .tag{color:#fff!important}
