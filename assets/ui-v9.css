@@ -1,0 +1,95 @@
+/* ============================================================
+   آداب الإنجليزية — UI v9  ·  refined motion (2026-11-29)
+   v8 removed all motion; this is the tuned version:
+   short soft fades, gentle slides, calm press feedback, flat depth.
+   Nothing loops, nothing tilts in 3D, everything on transform/opacity.
+   Loaded last (after ui-v4 … ui-v7). Supersedes ui-v8 — do not install v8.
+   ============================================================ */
+
+:root{
+  --v9-ease:cubic-bezier(.22,.61,.36,1);   /* ease-out, no overshoot */
+  --v9-ease-out:cubic-bezier(.16,.84,.44,1);
+  --v9-150:150ms;
+  --v9-220:220ms;
+  --v9-300:300ms;
+}
+
+/* 1 ── switch off the old motion system -------------------------------
+   The 3D entrance (perspective/rotateX), the shelf-press tilt, the
+   looping float/pulse, confetti and every legacy transition. */
+*,*::before,*::after{
+  animation-duration:0s!important;
+  animation-delay:0s!important;
+  animation-iteration-count:1!important;
+  transition-property:none!important;
+}
+#confetti{display:none!important}
+html{scroll-behavior:auto}
+
+/* 2 ── entrance: soft fade + 8px rise, staggered ---------------------- */
+/* .fade starts hidden only once ui-v9.js has taken over (html.v9), so a
+   failed script can never leave the page blank. */
+html.v9 .fade{
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity var(--v9-220) var(--v9-ease),transform var(--v9-220) var(--v9-ease)!important;
+  transition-delay:var(--v9-d,0ms)!important;
+  will-change:opacity,transform;
+}
+html.v9 .fade.in{
+  opacity:1;
+  transform:none;
+}
+html.v9 .fade.in{will-change:auto}
+
+/* the lesson/track header arrives a touch earlier than the body copy */
+html.v9 .lesson-head.fade{transition-duration:var(--v9-300)!important}
+html.v9 .node-row.fade{transition-duration:var(--v9-220)!important}
+
+/* 3 ── press feedback: scale + colour only, no lift, no tilt ---------- */
+.card,.node-row,.res-row,.btn,.pl-next,.res-row .dl,.res-row .dlx,.res-row .pv,.pill{
+  transition:transform var(--v9-150) var(--v9-ease),background-color var(--v9-150) linear!important;
+}
+.card:active,.node-row:active,.res-row:active{transform:scale(.985)!important}
+.btn:active,.pl-next:active,.res-row .dl:active,.res-row .dlx:active,.pill:active{transform:scale(.97)!important}
+.btn:active,.pl-next:active{filter:brightness(.96)!important}
+
+/* hover is colour only, and only where a pointer exists */
+@media(hover:hover) and (pointer:fine){
+  .card:hover,.node-row:hover,.res-row:hover{background-color:#fdfcff!important}
+  .btn:hover,.pl-next:hover{filter:brightness(1.04)!important}
+}
+
+/* 4 ── flat depth (the half of v8 that stays) ------------------------- */
+.card,.node-row,.body-card,.quiz-card,.media-card,.plan-card,.overall,
+.btn,.node,.c-green,.c-blue,.c-purple,.c-gold,.pill,.tag,.lvl,
+.res-row,.res-row .dl,.res-row .dlx,.res-row .pv,
+.toast,.praise,.topbar,.lesson-head .emoji,.pdf-link,.mp3-link,.extra-files>a,.pl-next{
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+.card,.node-row,.body-card,.media-card,.overall,.res-row,.pdf-link,.mp3-link,.extra-files>a{
+  border:1px solid rgba(60,45,140,.14)!important;
+}
+.btn,.c-green,.c-blue,.c-purple,.c-gold,.node.done,.node.current,.res-row .dl,.res-row .dlx{
+  border:1px solid rgba(0,0,0,.06)!important;
+}
+.btn,.c-green,.c-blue,.c-purple,.c-gold,.res-row .dl,.res-row .dlx,.pill,.tag,.lvl,.pl-next,.toast,.praise{
+  background-image:none!important;
+}
+.em{filter:none!important;text-shadow:none!important}
+
+/* 5 ── the splash: fade in, no float, no glow loop -------------------- */
+#wlc{animation:none!important}
+#wlc .star{animation:none!important;filter:none!important}
+#wlc .star::before{opacity:.85!important}
+html.v9 #wlc{transition:opacity var(--v9-300) var(--v9-ease)!important;transition-property:opacity!important}
+
+/* 6 ── respect the system setting ------------------------------------ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+  }
+  html.v9 .fade{opacity:1!important;transform:none!important}
+}
