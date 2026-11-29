@@ -1023,3 +1023,20 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/*ui-v10-gear*/
+(function(){
+  var P='<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>';
+  function fix(){
+    var b=document.getElementById('zbtn');
+    if(!b||b.querySelector('svg.i10'))return;
+    var n=[].slice.call(b.childNodes).filter(function(x){return x.nodeType===3&&/⚙/.test(x.nodeValue)})[0];
+    if(!n)return;
+    n.nodeValue=n.nodeValue.replace(/\s*⚙\uFE0F?/,'');
+    var s=document.createElement('span');s.className='em';
+    s.innerHTML='<svg class="i10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P+'</svg>';
+    b.appendChild(s);
+  }
+  [400,1200,2500].forEach(function(t){setTimeout(fix,t)});
+  addEventListener('DOMContentLoaded',fix);
+})();
