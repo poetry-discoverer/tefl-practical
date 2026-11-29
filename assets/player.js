@@ -32,6 +32,24 @@ function sv(s){ save(s); refreshHeader(); }
 let idx=Math.min((st().steps[LID]||0),S.length-1); if(idx>=S.length-1) idx=0; // finished lessons restart
 try{ const hm=location.hash.match(/^#s=(\d+)/); if(hm) idx=Math.max(0,Math.min(+hm[1],S.length-1)); }catch(e){}
 const QC=new URLSearchParams(location.search).get('card'); const PEEK=QC!==null&&/^\d+$/.test(QC); if(PEEK) idx=Math.min(+QC,S.length-1);
+/*parts*/
+const PARTS=(function(){ const n=S.length; if(n<=48) return [[0,n]]; const k=Math.ceil(n/40); const sec=[]; S.forEach((x,i)=>{ if(x.t==='section'&&i>0) sec.push(i); });
+  const cuts=[0]; for(let i=1;i<k;i++){ const ideal=Math.round(i*n/k); let best=-1,bd=1e9; sec.forEach(c=>{ if(c-cuts[cuts.length-1]>=12&&n-c>=12&&Math.abs(c-ideal)<bd){ bd=Math.abs(c-ideal); best=c; } }); if(best>0&&best>cuts[cuts.length-1]) cuts.push(best); }
+  return cuts.map((c,i)=>[c,i+1<cuts.length?cuts[i+1]:n]); })();
+const NP=PARTS.length; function partOf(i){ for(let k=0;k<NP;k++) if(i<PARTS[k][1]) return k; return NP-1; }
+let pend=false;
+try{ const pq=new URLSearchParams(location.search).get('part'); if(NP>1&&pq&&/^\d+$/.test(pq)&&!PEEK&&+pq>=1&&+pq<=NP) idx=PARTS[+pq-1][0]; }catch(e){}
+try{ if(NP>1){ const q0=st(); q0.np=q0.np||{}; if(q0.np[LID]!==NP){ q0.np[LID]=NP; save(q0); } } }catch(e){}
+function partsUI(){ if(NP<2) return; let bar=document.getElementById('plparts'); if(!bar){ bar=document.createElement('div'); bar.className='parts'; bar.id='plparts'; root.parentNode.insertBefore(bar,root); }
+  const cp=pend?partOf(idx):partOf(idx), pd=(st().pd||{})[LID]||[]; let h='';
+  PARTS.forEach((r_,k)=>{ const done=pd.indexOf(k)>=0||k<cp; h+='<a href="?part='+(k+1)+'" data-p="'+k+'"'+(k===cp?' aria-current="page"':'')+'>'+(done&&k!==cp?'✓ ':'')+'جزء '+(k+1)+(k===cp?' <span class="pc">· إنت هنا</span>':'')+'</a>'; });
+  try{ if(!PEEK){ const q1=st(); q1.pp=q1.pp||{}; if(q1.pp[LID]!==cp+1){ q1.pp[LID]=cp+1; save(q1); } } }catch(e){}
+  bar.innerHTML=h; bar.querySelectorAll('a').forEach(a=>{ a.onclick=e=>{ e.preventDefault(); const k=+a.dataset.p; pend=false; idx=PARTS[k][0]; back=false; render(); scrollTo(0,0); }; });
+  const cur=bar.querySelector('[aria-current]'); if(cur&&cur.scrollIntoView) try{ bar.scrollLeft=cur.offsetLeft-bar.clientWidth/2+cur.clientWidth/2; }catch(e){}
+  try{ const u=new URL(location.href); if(u.searchParams.get('part')!==String(cp+1)){ u.searchParams.set('part',cp+1); history.replaceState(null,'',u.pathname+u.search+u.hash); } }catch(e){} }
+function pendCard(){ stopAudio(); const k=partOf(idx), nx=PARTS[k+1]; const pd0=st(); pd0.pd=pd0.pd||{}; pd0.pd[LID]=pd0.pd[LID]||[]; if(pd0.pd[LID].indexOf(k)<0) pd0.pd[LID].push(k); if(!PEEK) pd0.steps[LID]=nx[0]; save(pd0);
+  let h='<div class="pl-top"><div class="pl-bar"><i style="width:100%"></i></div><div class="pl-count" dir="ltr">'+(PARTS[k][1]-PARTS[k][0])+' / '+(PARTS[k][1]-PARTS[k][0])+'</div></div><div class="pl-card pl-end" id="plc"><div class="big">🎉</div><h2>خلصت الجزء '+(k+1)+' من '+NP+'</h2><div class="pl-sec-sub">الجزء الجاي فيه '+(nx[1]-nx[0])+' كارت</div><button class="pl-next" id="plnp">ابدأ الجزء '+(k+2)+'</button><a class="pl-btn2" id="plbk" href="'+((document.querySelector('a[href*="track-"]')||{}).getAttribute?document.querySelector('a[href*="track-"]').getAttribute('href'):'../index.html')+'" style="display:block;text-align:center">رجوع للكورس</a></div>';
+  root.innerHTML=h; document.getElementById('plnp').onclick=()=>{ unlocked=true; sfx('jump'); pend=false; idx=nx[0]; render(); scrollTo(0,0); }; partsUI(); refreshHeader(); }
 let gained=0, back=false, missed=[], reviewed=false;
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(el){ if(RM||!el) return; const r=el.getBoundingClientRect(); const cols=['#35a672','#6a5ad6','#ffc800','#e5595f','#a98bf0']; for(let i=0;i<16;i++){ const p=document.createElement('i'); p.className='pl-cf'; p.style.left=(r.left+r.width/2)+'px'; p.style.top=(r.top+r.height/2+scrollY)+'px'; p.style.background=cols[i%5]; const a=Math.random()*Math.PI*2, d=50+Math.random()*70; p.style.setProperty('--dx',Math.cos(a)*d+'px'); p.style.setProperty('--dy',(Math.sin(a)*d-30)+'px'); document.body.appendChild(p); setTimeout(()=>p.remove(),1000); } }
@@ -167,14 +185,14 @@ function review(){
   }
   one(); scrollTo(0,0);
 }
-function wireBar(){ const bar=document.querySelector('.pl-top .pl-bar'), cnt=document.querySelector('.pl-top .pl-count'); if(!bar||!cnt||S.length<2) return; const N=S.length;
+function wireBar(){ const bar=document.querySelector('.pl-top .pl-bar'), cnt=document.querySelector('.pl-top .pl-count'); if(!bar||!cnt||S.length<2) return; const N=S.length, _R=PARTS[partOf(idx)], NL=_R[1]-_R[0], IL=idx-_R[0];
   bar.className='pl-bar pl-stepper'; bar.removeAttribute('role'); bar.removeAttribute('tabindex'); bar.innerHTML='<button type="button" class="pl-st pl-stp">\u2192 \u0633\u0627\u0628\u0642</button><span class="pl-stl"></span><button type="button" class="pl-st pl-stn">\u062a\u0627\u0644\u064a \u2190</button>';
   const p=bar.querySelector('.pl-stp'), n=bar.querySelector('.pl-stn'), l=bar.querySelector('.pl-stl');
   const q0=S[idx]&&(S[idx].t==='mc'||S[idx].t==='tf'||S[idx].t==='recall'||S[idx].t==='write');
-  l.textContent=(q0?'\u0633\u0624\u0627\u0644 ':'\u0643\u0627\u0631\u062a ')+(idx+1)+' \u0645\u0646 '+N; cnt.textContent=(idx+1)+' / '+N; cnt.onclick=null; cnt.style.cursor='default';
-  p.disabled=idx<=0; n.disabled=idx>=N-1;
+  l.textContent=(q0?'\u0633\u0624\u0627\u0644 ':'\u0643\u0627\u0631\u062a ')+(IL+1)+' \u0645\u0646 '+NL; cnt.textContent=(IL+1)+' / '+NL; cnt.onclick=null; cnt.style.cursor='default';
+  p.disabled=idx<=_R[0]; n.disabled=idx>=N-1;
   window.__ans=window.__ans||{};
-  const go=k=>{ if(k<0||k>=N||k===idx) return; const y=window.scrollY;
+  const go=k=>{ if(k<0||k>=N||k===idx) return; if(k>=_R[1]&&NP>1){ pend=true; render(); window.scrollTo(0,0); return; } if(k<_R[0]) return; const y=window.scrollY;
     try{ const c=document.getElementById('plc'); if(c&&c.querySelector('.pl-opt.right,.pl-opt.wrong')){ window.__ans[idx]={o:[].map.call(c.querySelectorAll('.pl-opt'),x=>x.className),f:(document.getElementById('plfb')||{}).innerHTML||''}; } }catch(e){}
     idx=k; back=false; render();
     try{ const r=window.__ans[idx]; if(r&&(S[idx].t==='mc'||S[idx].t==='tf')){ const c=document.getElementById('plc'); [].forEach.call(c.querySelectorAll('.pl-opt'),(x,i)=>{ if(r.o[i]){ x.className=r.o[i]; } x.disabled=true; }); const fb=document.getElementById('plfb'); if(fb){ fb.innerHTML=r.f; const g=document.getElementById('plgo'); if(g) g.onclick=()=>go(idx+1); } } }catch(e){}
@@ -188,7 +206,7 @@ function restoreAns(){ try{ const r=window.__ans[idx]; if(r&&(S[idx].t==='mc'||S
 if(!window.__ansWired){ window.__ansWired=1; document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.pl-opt')) setTimeout(snapAns,30); },true); }
 let PERM={};
 function permOf(s){ if(s.t!=='mc'||!s.opts||s.opts.length<2) return null; const k=S.indexOf(s); if(!PERM[k]){ const a=s.opts.map((_,i)=>i); for(let t=0;t<5;t++){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } if(a[s.ans]!==s.ans||t>3) break; } PERM[k]=a; } return PERM[k]; }
-function render(){ render0(); try{ lcAward(); }catch(e){} try{ addRev(); }catch(e){} try{ wireBar(); }catch(e){} restoreAns(); }
+function render(){ if(pend){ pendCard(); return; } render0(); try{ partsUI(); }catch(e){} try{ lcAward(); }catch(e){} try{ addRev(); }catch(e){} try{ wireBar(); }catch(e){} restoreAns(); }
 function addRev(){ const cur=S[idx]; if(cur&&cur.t==='learn'){ return; } if(false){ const r=document.createElement('button'); r.className='pl-btn2'; r.type='button'; r.id='plrestart'; r.style.cssText='margin:10px auto 0;display:block'; r.textContent='🔁 أعيد الدرس من الأول'; r.onclick=()=>{ idx=0; back=false; render(); window.scrollTo(0,0); }; document.getElementById('plc').appendChild(r); return; } if(!cur||['mc','tf','recall','write'].indexOf(cur.t)<0||!document.getElementById('plc')) return;
   const b=document.createElement('button'); b.className='pl-btn2'; b.id='plrev'; b.type='button'; b.style.cssText='margin:10px auto 0;display:block'; b.textContent='📖 ارجع لنص الدرس';
   const host=document.getElementById('plc'); host.appendChild(b);
@@ -199,9 +217,9 @@ function addRev(){ const cur=S[idx]; if(cur&&cur.t==='learn'){ return; } if(fals
 function render0(){
   stopAudio();
   if(S[idx].t==='end'&&missed.length&&!reviewed){ review(); return; }
-  const s=S[idx]; const pct=Math.round(idx/(S.length-1)*100);
+  const s=S[idx]; const _pr=PARTS[partOf(idx)]; const pct=Math.round((idx-_pr[0])/Math.max(1,(_pr[1]-_pr[0]-1))*100);
   const st0=st(); if(!PEEK) st0.steps[LID]=idx; if(!PEEK) st0.last={id:LID,t:Date.now(),title:(document.querySelector('#lhead h1')||{}).textContent||LID}; save(st0);
-  let h='<div class="pl-top"><div class="pl-bar"><i style="width:'+pct+'%"></i></div><div class="pl-count" dir="ltr">'+(idx+1)+' / '+S.length+'</div><button class="pl-mute" id="plmute" aria-label="الصوت">'+(soundOn()?'🔊':'🔇')+'</button></div>';
+  let h='<div class="pl-top"><div class="pl-bar"><i style="width:'+pct+'%"></i></div><div class="pl-count" dir="ltr">'+(idx-_pr[0]+1)+' / '+(_pr[1]-_pr[0])+'</div><button class="pl-mute" id="plmute" aria-label="الصوت">'+(soundOn()?'🔊':'🔇')+'</button></div>';
   h+='<div class="pl-card'+(back?' back':'')+(s.t==='section'?' pl-section':'')+(s.t==='end'?' pl-end':'')+'" id="plc">';
   const nxt='<div class="pl-nav">'+(idx>0&&s.t!=='end'?'<button class="pl-back" aria-label="رجوع">→</button>':'')+'<button class="pl-next" id="plnext">التالي</button></div>';
   if(s.t==='learn'){ h+=audioBox(s.a)+'<div class="pl-text">'+s.h+'</div>'+nxt; }
@@ -271,7 +289,7 @@ function render0(){
   }
   refreshHeader();
 }
-function go(d){ if(idx+d<0||idx+d>=S.length) return; idx+=d; render(); const t=document.getElementById('plc'); if(t) window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)}); }
+function go(d){ if(idx+d<0||idx+d>=S.length) return; if(d>0&&NP>1&&PARTS.some((r_,k)=>k>0&&r_[0]===idx+d)){ pend=true; render(); window.scrollTo(0,0); return; } idx+=d; render(); const t=document.getElementById('plc'); if(t) window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)}); }
 render();
 
 // ---- offline download for this lesson

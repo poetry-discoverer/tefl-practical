@@ -414,3 +414,8 @@ body.atc-on #lhead{padding-top:14px;padding-bottom:14px}
 body.atc-on #lhead .emoji{width:52px;height:52px;font-size:26px;margin:0 auto 6px}
 body.atc-on #lhead h1{font-size:1.18rem;margin:0}
 body.atc-on #lhead .tags{display:none}
+.parts{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 0 10px;scrollbar-width:none}
+.parts::-webkit-scrollbar{display:none}
+.parts a{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid #e2daf8;background:#fff;color:#5b4bc4;font-weight:900;font-size:.85rem;text-decoration:none}
+.parts a[aria-current="page"]{background:#5b4bc4;border-color:#5b4bc4;color:#fff}
+.parts a .pc{font-size:.75rem;font-weight:800;opacity:.75}

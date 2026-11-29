@@ -83,6 +83,7 @@ function setupPath(){
   document.querySelectorAll('.node[data-id]').forEach(n=>{
     const id = n.dataset.id;
     if(isDone(id)){ n.classList.add('done'); n.innerHTML = '✓'; }
+    try{ const S0=state(), np=(S0.np||{})[id]; if(np>1){ if(isDone(id)){ n.title='خلصت الدرس · '+np+' أجزاء'; n.setAttribute('aria-label','خلصت الدرس · '+np+' أجزاء'); } else { const pp=(S0.pp||{})[id]; if(pp>1&&n.getAttribute('href')&&!/part=/.test(n.getAttribute('href'))){ n.setAttribute('href',n.getAttribute('href')+'?part='+pp); n.title='كمّل من الجزء '+pp; } } } }catch(e){}
   });
   // first not-done node becomes "current"
   const nodes = [...document.querySelectorAll('.node[data-id]')];
@@ -1067,7 +1068,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=27';
+    l.href = B + 'ui-v11.css?v=28';
     document.head.appendChild(l);
   }
 
