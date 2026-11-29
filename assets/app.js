@@ -1067,7 +1067,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=21';
+    l.href = B + 'ui-v11.css?v=23';
     document.head.appendChild(l);
   }
 
@@ -1198,3 +1198,19 @@ function accents() {
   else start();
 })();
 
+
+;(function(){
+if(!/\/lessons\//.test(location.pathname)) return;
+function build(){
+  var h=document.getElementById('lhead'); if(!h) return;
+  var d=h.querySelector(':scope>details.accx');
+  if(!d){ d=document.createElement('details'); d.className='accx'; var s=document.createElement('summary'); s.innerHTML='<span class="em">📎</span> ملحقات الدرس <small>(PDF · خريطة ذهنية · أوفلاين)</small>'; d.appendChild(s);
+    d.addEventListener('toggle',function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }); }
+  var moved=0; [].slice.call(h.children).forEach(function(c){
+    if(c===d||c.classList.contains('emoji')||c.tagName==='H1'||c.tagName==='P'||c.classList.contains('tags')||c.classList.contains('h1-en')) return;
+    d.appendChild(c); moved++; });
+  if(moved&&!d.parentNode) h.appendChild(d);
+}
+function go(){ build(); var h=document.getElementById('lhead'); if(h&&window.MutationObserver){ new MutationObserver(function(){ build(); }).observe(h,{childList:true}); } }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
