@@ -183,3 +183,4 @@ html body .lvstrip,body .lvstrip,body.atc-on .lvstrip{
 html body #lhead .tags,html body.atc-on #lhead .tags,html body main.wrap #lhead .tags{display:none !important}
 html body #lhead{grid-template-columns:38px 1fr !important}
 html body #lhead h1{font-size:15px !important}
+html body #lhead h1,html body.atc-on #lhead h1{white-space:normal !important;display:-webkit-box !important;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px !important;line-height:1.3 !important;overflow:hidden !important}
