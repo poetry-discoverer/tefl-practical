@@ -1,4 +1,6 @@
 (function(){
+/* Modules list page differs per site: this file is shared by both TEFL sites. */
+const MODS_PAGE=location.pathname.indexOf('/tefl-practical/')>-1?'modules-tefl2.html':'modules-tefl.html';
 const PAGE=document.body.dataset.page, root=document.getElementById('qz')||document.createElement('div'), BANK=window.BANK||[];
 const DAY=864e5, byId={}; BANK.forEach(b=>byId[b.id]=b);
 [window.MODTESTS,window.MODPRACT].forEach(m=>Object.keys(m||{}).forEach(k=>m[k].forEach(e=>e.items.forEach(b=>{ byId[b.id]=b; }))));
@@ -68,7 +70,7 @@ function examHome(){ const s=S(); const sets=SITE.sets;
   sets.forEach(k=>{ const n=pool(k).length, r=s.exams[k]; const en=Math.min(20,n);
     h+='<div class="plan-card" style="margin-bottom:14px"><h2 style="margin:0 0 6px">'+NAMES[k]+'</h2><p style="color:#666;margin:0 0 12px">'+n+' سؤال'+(r?' · آخر نتيجة '+r.last+'% · أفضل '+r.best+'%':'')+'</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pl-next" style="flex:1;min-width:140px" data-m="p" data-k="'+k+'">تدريب</button><button class="pl-next" style="flex:1;min-width:140px;background:#6a5ad6;box-shadow:0 6px 0 #5446b8" data-m="e" data-k="'+k+'">امتحان تجريبي · '+en+' سؤال · '+Math.round(en*45/60)+' دقيقة</button></div></div>'; });
   h+='<div class="plan-card" style="margin-bottom:14px;opacity:.7"><h2 style="margin:0 0 6px">الأساطير وتاريخ الشعر</h2><p style="color:#666;margin:0">أسئلتهم المستقلة بتتضاف قريباً.</p></div><p style="text-align:center"><a href="review.html" style="font-weight:900;color:#44379c">📚 المراجعة المتباعدة</a></p>';
-  if(EXAMS.length) h='<a class="pl-next" href="modules-tefl2.html" style="display:block;text-align:center;text-decoration:none;margin-bottom:16px;background:#a98bf0;box-shadow:0 6px 0 #a560d1">🧪 امتحانات الدروس والوحدات والكورسات</a>'+h;
+  if(EXAMS.length) h='<a class="pl-next" href="'+MODS_PAGE+'" style="display:block;text-align:center;text-decoration:none;margin-bottom:16px;background:#a98bf0;box-shadow:0 6px 0 #a560d1">🧪 امتحانات الدروس والوحدات والكورسات</a>'+h;
   el(h); root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(b.dataset.m==='p') session(practiceList(k),'practice',r=>end(r,k)); else exam(k,pool(k)); }); }
 function end(r,k){ el('<div class="plan-card" style="text-align:center"><div style="font-size:56px">🎯</div><h2>خلصت التدريب: '+r.right+' من '+r.total+'</h2><p style="color:#666">الأسئلة اللي غلطت فيها بتتحط في «المراجعة» فوراً، وتقدر تراجعها دلوقتي.</p></div><a class="pl-next" href="exam.html" style="text-align:center;text-decoration:none">رجوع</a>'); }
 
@@ -97,7 +99,7 @@ function fixedExam(e){ const n=e.items.length, secs=(e.minutes||Math.ceil(n*0.75
     const passed=pct>=pass;
     el('<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(passed?'#35a672':'#e5595f')+'">'+pct+'%</div><h2>'+(passed?'نجحت 🎉':'لسه محتاج مراجعة 📚')+'</h2><p>'+ok+' من '+n+' · '+fmt(used)+' دقيقة · حد النجاح '+pass+'%</p><p style="color:#666">أفضل نتيجة: '+r.best+'% · المحاولات: '+r.n+' · +'+(ok*2)+' نقطة</p></div>'+
       (bad.length?'<h3 style="margin:18px 0 8px">الأسئلة اللي غلطت فيها:</h3>'+bad.map(([p,k])=>'<div class="plan-card" style="margin-bottom:12px"><div style="font-size:20px;font-weight:800;margin-bottom:8px">'+qLayers(p.b)+'</div>'+(k>=0?'<div class="pl-fb no" style="position:static;border-radius:14px;margin:6px 0"><b>إجابتك:</b> '+optT(p.b,p.ix[k])+'<div style="font-size:16px;margin-top:4px">'+exT(p.b,p.ix[k])+'</div></div>':'<div class="pl-fb no" style="position:static;border-radius:14px;margin:6px 0">من غير إجابة</div>')+'<div class="pl-fb ok" style="position:static;border-radius:14px;margin:6px 0"><b>الصح:</b> '+optT(p.b,p.b.a)+'<div style="font-size:16px;margin-top:4px">'+exT(p.b,p.b.a)+'</div></div>'+(p.b.l?'<a href="lessons/'+p.b.l+'.html" style="font-weight:900;color:#44379c">راجع الدرس</a>':'')+'</div>').join(''):'')+
-      '<button class="pl-next" id="qagain">نموذج تاني من نفس الامتحان</button><a class="pl-next" href="modules-tefl2.html" style="text-align:center;text-decoration:none;margin-top:12px;background:#6a5ad6;box-shadow:0 6px 0 #5446b8">رجوع للامتحانات</a>');
+      '<button class="pl-next" id="qagain">نموذج تاني من نفس الامتحان</button><a class="pl-next" href="'+MODS_PAGE+'" style="text-align:center;text-decoration:none;margin-top:12px;background:#6a5ad6;box-shadow:0 6px 0 #5446b8">رجوع للامتحانات</a>');
     document.getElementById('qagain').onclick=()=>fixedExam(e); }
   tm=setInterval(()=>{ left--; const t=document.getElementById('qt'); if(t) t.textContent=fmt(Math.max(left,0)); if(left<=0){ clearInterval(tm); alert('انتهى الوقت'); finish(); } },1000);
   show(); }
