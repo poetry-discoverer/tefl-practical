@@ -114,3 +114,16 @@
   white-space:nowrap!important;cursor:pointer!important;
 }
 .res-row.res-row .dlx:disabled{opacity:.72!important}
+
+
+.pv-audio{margin:-4px 0 12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e6e3f5;display:flex;flex-direction:column;gap:10px}
+.pv-audio .pa-top{display:flex;align-items:center;gap:8px}
+.pv-audio button{font:inherit;cursor:pointer;border:0}
+.pv-audio .pa-play{width:46px;height:46px;border-radius:50%;background:#5b4bc4;color:#fff;font-size:16px;flex:none}
+.pv-audio .pa-b{height:40px;padding:0 12px;border-radius:12px;background:#f0edfb;color:#3b2f8f;font-weight:700;font-size:14px}
+.pv-audio .pa-time{margin-inline-start:auto;font-size:14px;color:#3b2f8f;font-variant-numeric:tabular-nums;font-weight:700}
+.pv-audio .pa-seek{width:100%;accent-color:#5b4bc4;height:28px;margin:0}
+.pv-audio .pa-sp{display:flex;gap:6px;flex-wrap:wrap}
+.pv-audio .pa-s{height:36px;padding:0 12px;border-radius:999px;background:#f0edfb;color:#3b2f8f;font-weight:700;font-size:14px}
+.pv-audio .pa-s.on{background:#5b4bc4;color:#fff}
+.pv-audio audio{display:none}
