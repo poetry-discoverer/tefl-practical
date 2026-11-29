@@ -1067,7 +1067,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=26';
+    l.href = B + 'ui-v11.css?v=27';
     document.head.appendChild(l);
   }
 
@@ -1209,7 +1209,7 @@ function build(){
   var moved=0; [].slice.call(h.children).forEach(function(c){
     if(c===d||c.classList.contains('emoji')||c.tagName==='H1'||c.tagName==='P'||c.classList.contains('tags')||c.classList.contains('h1-en')) return;
     d.appendChild(c); moved++; });
-  if(moved&&!d.parentNode) h.appendChild(d);
+  if(moved&&!d.parentNode) h.appendChild(d); if(d.parentNode){ document.body.classList.add('atc-on'); if(!d.__m){ d.__m=1; var sm=d.querySelector('summary'); if(sm&&!sm.querySelector('.atc-n')){ var n=d.querySelectorAll('a').length; var c=document.createElement('span'); c.className='atc-n'; c.textContent=n+' ملفات'; sm.appendChild(c); } try{ if(localStorage.getItem('atcOpen')==='1') d.open=true; }catch(e){} d.addEventListener('toggle',function(){ try{ localStorage.setItem('atcOpen',d.open?'1':'0'); }catch(e){} }); } }
 }
 function go(){ build(); var h=document.getElementById('lhead'); if(h&&window.MutationObserver){ new MutationObserver(function(){ build(); }).observe(h,{childList:true}); } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();

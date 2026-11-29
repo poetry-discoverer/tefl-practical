@@ -409,3 +409,8 @@ details.accx[open]>summary{margin-bottom:10px}
 .pl-sec-sub{margin:12px auto 0;max-width:24em;text-align:center;font-size:.92rem;line-height:1.8;color:#5b5570}
 .pl-card.loading .pl-play{opacity:.75;animation:plload 1s ease-in-out infinite}
 @keyframes plload{50%{opacity:.4}}
+details.accx>summary .atc-n{margin-inline-start:auto;flex:none;white-space:nowrap;font-size:.78rem;font-weight:800;color:#7a6fd0;background:#f2eefc;border-radius:999px;padding:4px 10px}
+body.atc-on #lhead{padding-top:14px;padding-bottom:14px}
+body.atc-on #lhead .emoji{width:52px;height:52px;font-size:26px;margin:0 auto 6px}
+body.atc-on #lhead h1{font-size:1.18rem;margin:0}
+body.atc-on #lhead .tags{display:none}
