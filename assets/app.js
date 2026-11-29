@@ -1066,7 +1066,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=11';
+    l.href = B + 'ui-v11.css?v=12';
     document.head.appendChild(l);
   }
 
@@ -1088,7 +1088,30 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
 
 
   /* one colour per section */
-  function accents() {
+  
+function band(){
+  document.querySelectorAll('.lesson-head').forEach(function(h){
+    var rows=h.querySelectorAll('.res-row, a.pdf-link, .res-list');
+    var y=300;
+    if(rows.length){
+      var hb=h.getBoundingClientRect().top;
+      var t=Math.round(rows[0].getBoundingClientRect().top - hb) - 8;
+      if(t>40) y=t;
+    }
+    h.style.setProperty('--v11band', y+'px');
+    /* the flattening passes wrote inline !important backgrounds; the band has
+       to be written inline too or it can never win */
+    var g='linear-gradient(#5b4bc4 0 '+y+'px,#f7f6fc '+y+'px 100%)';
+    h.style.setProperty('background-image', g, 'important');
+    h.style.setProperty('background-color', '#5b4bc4', 'important');
+    h.style.setProperty('color', '#fff', 'important');
+    h.querySelectorAll('h1, .emoji, .tags, .tag').forEach(function(el){
+      el.style.setProperty('color', '#fff', 'important');
+    });
+  });
+}
+
+function accents() {
     var cols = ['green', 'blue', 'purple', 'gold'];
     [].forEach.call(document.querySelectorAll('.course'), function (c, i) {
       if (!c.getAttribute('data-accent')) c.setAttribute('data-accent', cols[i % 4]);
@@ -1156,14 +1179,14 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   function start() {
     css();
     document.documentElement.classList.add('v11');
-    strip(); goalCard(); accents(); streakLive(); watchXp(); watchLevel();
-    [300, 900, 1800, 3200].forEach(function (t) { setTimeout(function () { strip(); goalCard(); accents(); streakLive(); watchXp(); watchLevel(); }, t); });
+    strip(); goalCard(); band(); accents(); streakLive(); watchXp(); watchLevel();
+    [300, 900, 1800, 3200].forEach(function (t) { setTimeout(function () { strip(); goalCard(); band(); accents(); streakLive(); watchXp(); watchLevel(); }, t); });
     if (typeof MutationObserver !== 'undefined') {
       try {
         var t = 0;
         new MutationObserver(function () {
           clearTimeout(t);
-          t = setTimeout(function () { strip(); goalCard(); accents(); streakLive(); }, 120);
+          t = setTimeout(function () { strip(); goalCard(); band(); accents(); streakLive(); }, 120);
         }).observe(document.body, { childList: true, subtree: true });
       } catch (e) {}
     }

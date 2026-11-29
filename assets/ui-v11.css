@@ -281,4 +281,95 @@ header.topbar .pill.streak.live .em{animation:v11flame 2.2s ease-in-out infinite
   header.topbar .pill.streak.live .em{animation:none!important}
   #player .pl-opt.right,#player .pl-opt.wrong,#lvstrip.levelup{animation:none!important}
 }
+
+/* ============================================================
+   10 ── air, colour and a clear row structure
+   ============================================================ */
+main.wrap{padding-bottom:28px!important}
+.course{margin:30px 0 8px!important}
+.course-h{font-size:1.28rem!important;margin:0 0 4px!important}
+.course-sub{margin:0 0 14px!important}
+.hero{padding:22px 16px 14px!important}
+.hero p{max-width:32em;margin:0 auto 16px!important}
+.card{padding:16px!important;gap:16px!important}
+.course .card{margin-top:12px!important}
+.overall{padding:16px!important}
+.lesson-head{padding:22px 16px 24px!important;margin-bottom:16px!important}
+.body-card{padding:20px!important;margin:20px 0!important}
+
+.course-h{
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  padding:3px 12px!important;border-radius:999px!important;background:#f2eefc!important;
+}
+.course[data-accent="green"] .course-h{background:#e4f6ed!important;color:#1c7d52!important}
+.course[data-accent="blue"] .course-h{background:#e9e7fb!important;color:#4535b8!important}
+.course[data-accent="purple"] .course-h{background:#f3e9fd!important;color:#6f3bc0!important}
+.course[data-accent="gold"] .course-h{background:#fdf2d8!important;color:#9a6a12!important}
+
+.res-list{display:flex!important;flex-direction:column!important;gap:10px!important;margin:12px 0 16px!important}
+.res-row.res-row{
+  min-height:64px!important;padding:12px 14px!important;gap:10px!important;
+  border-radius:16px!important;border:1px solid #eae6f7!important;background:#fff!important;
+  align-items:center!important;
+}
+.res-row.res-row .rl-t,.res-row.res-row .rl{
+  font-size:.88rem!important;line-height:1.55!important;font-weight:800!important;
+  color:#2f2d45!important;text-decoration:none!important;
+}
+.res-row.res-row .rl{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+.res-row.res-row .rl::after{
+  content:"";flex:none;width:22px;height:22px;border-radius:7px;
+  background:#efeafc url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4bc4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 21h14'/%3E%3C/svg%3E") center/14px 14px no-repeat;
+}
+.res-row.res-row .dl{
+  width:44px!important;height:44px!important;border-radius:13px!important;
+  background:var(--v11-purple)!important;color:#fff!important;border:0!important;
+  box-shadow:0 3px 0 var(--v11-purple-d)!important;
+}
+.res-row.res-row .dl svg.i10{stroke:#fff!important;width:19px!important;height:19px!important}
+.res-row.res-row .pv{
+  min-height:44px!important;border-radius:13px!important;background:#fff!important;
+  border:1px solid #e2daf8!important;color:#5b4bc4!important;font-size:.8rem!important;
+  font-weight:800!important;padding:0 14px!important;
+}
+.card .meta b{font-size:1.1rem!important}
+.overall .bar{height:12px!important}
+.overall .bar>i{background:linear-gradient(90deg,#2fa36b,#7fd6a8)!important}
+
+/* 11 ── the purple band stays a header; the resource rows live below it */
+.lesson-head{
+  padding-bottom:0!important;border-radius:0 0 22px 22px!important;
+  background:linear-gradient(#5b4bc4 0 var(--v11band,300px),#f7f6fc var(--v11band,300px) 100%)!important;
+}
+.lesson-head .res-list,.lesson-head .mm{margin:0!important}
+.lesson-head h1{color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.10)}
+.lesson-head .tags .tag{background:rgba(255,255,255,.22)!important;color:#fff!important;border-color:transparent!important}
+/* the rows sit on a light sheet that starts where the purple band ends */
+.lesson-head .res-row{margin:0 0 10px!important}
+.lesson-head .res-row:last-of-type{margin-bottom:16px!important}
+.lesson-head .res-list .res-row{box-shadow:0 1px 2px rgba(46,32,86,.05)!important}
+.lesson-head details.mm{background:#f7f6fc!important;margin:0 -16px!important;padding:0 16px 16px!important}
+
+/* section pill: hug the label, never stretch across the page */
+.course-h{width:fit-content!important;max-width:100%!important;align-self:flex-start!important}
+.course{display:block!important}
+#lhead{padding:24px 16px 22px!important;border-radius:0 0 22px 22px!important}
+#lhead .tags{margin-bottom:0!important}
+.v11-res a.pdf-link{display:flex!important;align-items:center!important;gap:10px!important;min-height:64px!important;
+  padding:12px 14px!important;margin:0 0 10px!important;border-radius:16px!important;background:#fff!important;
+  border:1px solid #eae6f7!important;color:#2f2d45!important;font-size:.88rem!important;font-weight:800!important;
+  text-decoration:none!important;box-shadow:0 1px 2px rgba(46,32,86,.05)!important}
+.v11-res a.pdf-link::after{content:"";margin-inline-start:auto;flex:none;width:34px;height:34px;border-radius:11px;
+  background:#efeafc url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4bc4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 21h14'/%3E%3C/svg%3E") center/16px 16px no-repeat}
+
+/* the little accent tab stuck out past the pill and got clipped at the
+   screen edge; the pill colour already carries the section */
+.course-h::after{display:none!important}
+
+/* id-level so nothing later in the cascade can repaint the lesson band */
+html body main.wrap #lhead.lesson-head{
+  background:linear-gradient(#5b4bc4 0 var(--v11band,300px),#f7f6fc var(--v11band,300px) 100%)!important;
+  background-image:linear-gradient(#5b4bc4 0 var(--v11band,300px),#f7f6fc var(--v11band,300px) 100%)!important;
+}
+
 header.topbar .logo,header.topbar a.logo:visited{color:#fff!important;-webkit-text-fill-color:#fff!important}
