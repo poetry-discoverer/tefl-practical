@@ -1039,3 +1039,137 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   [400,1200,2500].forEach(function(t){setTimeout(fix,t)});
   addEventListener('DOMContentLoaded',fix);
 })();
+
+/*ui-v11*/
+/* ============================================================
+   آداب الإنجليزية — ui-v11 behaviour (2026-11-29)
+   1. loads ui-v11.css after ui-v10.css
+   2. marks the daily-goal card so the band and the card read as one system
+   3. keeps the header pills live when app.js rewrites them
+   Load with one line after ui-v10.js:
+     <script src="assets/ui-v11.js" defer></script>
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function base() {
+    try {
+      var s = [].slice.call(document.scripts).filter(function (x) { return /assets\/(ui-v[0-9]|app)\.js/.test(x.src); })[0];
+      if (s && s.src) return s.src.replace(/ui-v[0-9]\.js.*$/, '').replace(/app\.js.*$/, '');
+    } catch (e) {}
+    return 'assets/';
+  }
+  var B = base();
+
+  function css() {
+    if (document.getElementById('ui-v11-css')) return;
+    var l = document.createElement('link');
+    l.id = 'ui-v11-css';
+    l.rel = 'stylesheet';
+    l.href = B + 'ui-v11.css?v=11';
+    document.head.appendChild(l);
+  }
+
+  /* the level strip is built by app.js after load; give it the band look
+     and a short label so it reads as the goal, not as a stray bar */
+  function strip() {
+    var st = document.getElementById('lvstrip');
+    if (!st || st.getAttribute('data-v11')) return;
+    st.setAttribute('data-v11', '1');
+    st.setAttribute('aria-label', 'هدف اليوم والمستوى');
+  }
+
+  function goalCard() {
+    var o = document.querySelector('.overall');
+    if (!o || o.getAttribute('data-v11')) return;
+    o.setAttribute('data-v11', '1');
+    o.setAttribute('role', 'group');
+  }
+
+
+  /* one colour per section */
+  function accents() {
+    var cols = ['green', 'blue', 'purple', 'gold'];
+    [].forEach.call(document.querySelectorAll('.course'), function (c, i) {
+      if (!c.getAttribute('data-accent')) c.setAttribute('data-accent', cols[i % 4]);
+    });
+  }
+
+  /* the flame only moves when a streak is actually running */
+  function streakLive() {
+    [].forEach.call(document.querySelectorAll('.pill.streak'), function (p) {
+      var b = p.querySelector('b');
+      var on = !!(b && parseInt(b.textContent, 10) > 0);
+      p.classList.toggle('live', on);
+    });
+  }
+
+  function floatXp(anchor, text) {
+    if (!anchor) return;
+    var r = anchor.getBoundingClientRect();
+    var el = document.createElement('div');
+    el.className = 'v11-xpfloat';
+    el.textContent = text;
+    el.style.left = Math.max(8, r.left + r.width / 2 - 26) + 'px';
+    el.style.top = (r.top - 4) + 'px';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1000);
+  }
+
+  /* every XP gain pops the pill and floats the number */
+  function watchXp() {
+    var v = document.querySelector('.pill.xp .xp-val');
+    if (!v || v.getAttribute('data-v11')) return;
+    v.setAttribute('data-v11', '1');
+    var last = parseInt(v.textContent, 10) || 0;
+    try {
+      new MutationObserver(function () {
+        var now = parseInt(v.textContent, 10) || 0;
+        if (now === last) return;
+        var d = now - last; last = now;
+        var pill = v.closest('.pill');
+        if (pill) {
+          pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop');
+          setTimeout(function () { pill.classList.remove('pop'); }, 620);
+        }
+        if (d > 0) floatXp(pill, '+' + d + ' XP');
+      }).observe(v, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
+  }
+
+  /* level up: the strip celebrates once */
+  function watchLevel() {
+    var lv = document.querySelector('#lvstrip .lvn');
+    if (!lv || lv.getAttribute('data-v11')) return;
+    lv.setAttribute('data-v11', '1');
+    var last = lv.textContent;
+    try {
+      new MutationObserver(function () {
+        if (lv.textContent === last) return;
+        last = lv.textContent;
+        var s = document.getElementById('lvstrip');
+        if (s) { s.classList.add('levelup'); setTimeout(function () { s.classList.remove('levelup'); }, 720); }
+      }).observe(lv, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
+  }
+
+  function start() {
+    css();
+    document.documentElement.classList.add('v11');
+    strip(); goalCard(); accents(); streakLive(); watchXp(); watchLevel();
+    [300, 900, 1800, 3200].forEach(function (t) { setTimeout(function () { strip(); goalCard(); accents(); streakLive(); watchXp(); watchLevel(); }, t); });
+    if (typeof MutationObserver !== 'undefined') {
+      try {
+        var t = 0;
+        new MutationObserver(function () {
+          clearTimeout(t);
+          t = setTimeout(function () { strip(); goalCard(); accents(); streakLive(); }, 120);
+        }).observe(document.body, { childList: true, subtree: true });
+      } catch (e) {}
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
