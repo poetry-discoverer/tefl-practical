@@ -213,12 +213,12 @@ function show(kind,xp){
  if(Date.now()-last<8000)return;last=Date.now();
  var q=Q[Math.floor(Math.random()*Q.length)],h=P[Math.floor(Math.random()*P.length)];
  var msg=kind==='lesson'?'خلّصت الدرس! 🏁':kind==='exam'?'خلّصت الامتحان! 📝':'وصلت '+xp+' نقطة! 🎯';
- var d=document.createElement('div');d.className='praise';d.setAttribute('role','status');d.setAttribute('aria-live','polite');
+ var d=document.createElement('div');d.className='praise k-'+kind;d.setAttribute('role','status');d.setAttribute('aria-live','polite');
  d.innerHTML='<button type="button" class="px" aria-label="إغلاق">×</button><div class="ph">'+h+'</div><div class="pm">'+msg+'</div><div class="pq" dir="ltr">“'+q[0]+'”</div><div class="pa">'+q[1]+'</div><div class="pw">— '+q[2]+'</div>';
  var conf=document.createElement('div');conf.className='pconf';conf.setAttribute('aria-hidden','true');
  ['🎉','⭐','✨','🎊','🌟','💫'].forEach(function(e,i){for(var j=0;j<2;j++){var s=document.createElement('span');s.textContent=e;s.style.left=(8+((i*2+j)*7.5))+'%';s.style.animationDelay=(j*.12+i*.05)+'s';conf.appendChild(s)}});
  document.body.appendChild(conf);document.body.appendChild(d);
- var rm=function(){try{d.remove();conf.remove()}catch(e){}};d.querySelector('.px').onclick=rm;setTimeout(rm,6500);snd();}
+ var rm=function(){try{d.remove();conf.remove()}catch(e){}};d.querySelector('.px').onclick=rm;setTimeout(rm,kind==='exam'?3200:6500);snd();}
 window.PRAISE=function(p,s){
  try{tgt(s.xp);
  var kd=Object.keys(s.done||{}).length>Object.keys(p.done||{}).length;
@@ -1067,7 +1067,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=20';
+    l.href = B + 'ui-v11.css?v=21';
     document.head.appendChild(l);
   }
 
