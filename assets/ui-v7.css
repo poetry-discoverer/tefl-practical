@@ -127,3 +127,5 @@
 .pv-audio .pa-s{height:36px;padding:0 12px;border-radius:999px;background:#f0edfb;color:#3b2f8f;font-weight:700;font-size:14px}
 .pv-audio .pa-s.on{background:#5b4bc4;color:#fff}
 .pv-audio audio{display:none}
+
+.pl-next,.btn{background:#5446b8!important;box-shadow:0 4px 0 #43379a!important}
