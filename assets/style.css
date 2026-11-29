@@ -270,29 +270,3 @@ html[style*="zoom"] #srq,html[style*="zoom"] .search input{font-size:.85rem}
 .topbar #zpanel{order:9}
 @media(min-width:700px){.topbar .logo{font-size:1.6rem!important}.topbar .logo .owl,.topbar .logo .owl img{width:64px!important;height:64px!important}.topbar .stats .pill{font-size:.85rem!important}}
 .hero h1{color:var(--blue-ink,#44379c)}
-
-/* header tagline (Omar 5:53): English is [logo] very easy */
-.topbar .logo{font-size:0!important;direction:ltr!important;gap:10px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
-.topbar .logo .logo-long{display:none!important}
-.topbar .logo::before,.topbar .logo::after{font-family:'Nunito','Thmanyah Sans',system-ui,sans-serif;font-weight:900;font-size:1.3rem;line-height:1.2;color:var(--blue-ink,#44379c);flex:1 1 0;min-width:0;white-space:nowrap}
-.topbar .logo::before{content:"English is";text-align:right}
-.topbar .logo::after{content:"very easy";text-align:left}
-.topbar .logo .owl{flex:none!important}
-@media(max-width:380px){.topbar .logo::before,.topbar .logo::after{font-size:1.1rem}}
-@media(min-width:700px){.topbar .logo::before,.topbar .logo::after{font-size:1.7rem}}
-
-/* header bigger (Omar 5:55) */
-.topbar .logo .owl,.topbar .logo .owl img{width:84px!important;height:84px!important;border-radius:20px!important}
-.topbar .logo::before,.topbar .logo::after{font-size:1.55rem!important}
-.topbar .logo{gap:12px!important}
-.topbar .wrap{padding-top:12px!important;padding-bottom:10px!important}
-@media(max-width:380px){.topbar .logo::before,.topbar .logo::after{font-size:1.35rem!important}.topbar .logo .owl,.topbar .logo .owl img{width:76px!important;height:76px!important}}
-@media(min-width:700px){.topbar .logo .owl,.topbar .logo .owl img{width:104px!important;height:104px!important;border-radius:24px!important}.topbar .logo::before,.topbar .logo::after{font-size:2.5rem!important}.topbar .logo{gap:20px!important}}
-
-/* header: big square logo filling the header height (Omar 5:55 addendum) */
-.topbar .logo .owl,.topbar .logo .owl img{width:100px!important;height:100px!important;border-radius:22px!important;object-fit:cover}
-.topbar .logo::before,.topbar .logo::after{font-size:1.7rem!important}
-.topbar .logo{gap:12px!important}
-@media(max-width:380px){.topbar .logo::before,.topbar .logo::after{font-size:1.4rem!important}.topbar .logo .owl,.topbar .logo .owl img{width:88px!important;height:88px!important}}
-@media(min-width:700px){.topbar .logo .owl,.topbar .logo .owl img{width:132px!important;height:132px!important;border-radius:28px!important}.topbar .logo::before,.topbar .logo::after{font-size:3.1rem!important}.topbar .logo{gap:28px!important}}
-@media(max-width:345px){.topbar .logo::before,.topbar .logo::after{font-size:1.15rem!important}.topbar .logo .owl,.topbar .logo .owl img{width:76px!important;height:76px!important}.topbar .logo{gap:8px!important}}
