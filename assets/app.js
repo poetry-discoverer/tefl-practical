@@ -475,3 +475,123 @@ function busy(){for(var i=on.length-1;i>=0;i--){var e=on[i];if(!e||e.paused||e.e
 var z=null;
 setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy())return;if(!z){z=new Audio(base+'salawat.mp3');z.preload='auto'}z.currentTime=0;var q=z.play();if(q&&q.catch)q.catch(function(){})}catch(e){}},30000);
 }catch(e){}})();
+
+/*ui-v7*/
+/* ============================================================
+   آداب الإنجليزية — UI v7 behaviour (2026-11-29)
+   1. loads ui-v7.css last
+   2. rebuilds every resource row as:  title · [معاينة] · [⬇ download]
+      — the row itself no longer downloads, the purple icon button does
+      — "فتح" becomes "معاينة" everywhere it appears
+   Load with one line after ui-v6.js:
+     <script src="assets/ui-v7.js" defer></script>
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DL = '<svg class="v7-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.6"/><path d="M7.7 9.9 12 14.2l4.3-4.3"/><path d="M4.6 19h14.8"/></svg>';
+  var EYE = '<svg class="v7-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 12S6 5.7 12 5.7 21.6 12 21.6 12 18 18.3 12 18.3 2.4 12 2.4 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+
+  function base() {
+    try {
+      var s = [].slice.call(document.scripts).filter(function (x) { return /assets\/(ui-v[0-9]|app)\.js/.test(x.src); })[0];
+      if (s && s.src) return s.src.replace(/ui-v[0-9]\.js.*$/, '').replace(/app\.js.*$/, '');
+    } catch (e) {}
+    return 'assets/';
+  }
+  var B = base();
+
+  function css() {
+    if (document.getElementById('ui-v7-css')) return;
+    var l = document.createElement('link');
+    l.id = 'ui-v7-css';
+    l.rel = 'stylesheet';
+    l.href = B + 'ui-v7.css?v=7';
+    document.head.appendChild(l);
+  }
+
+  function preview(a) {
+    if (a.dataset.v7) return;
+    a.classList.add('pv');
+    a.innerHTML = EYE + '<span>معاينة</span>';
+    a.setAttribute('aria-label', 'معاينة');
+    a.setAttribute('title', 'معاينة');
+    a.dataset.v7 = '1';
+  }
+
+  function build(row) {
+    if (!row || row.dataset.v7) return;
+    var lbl = row.querySelector('a.rl') || row.querySelector('a.pdf-link');
+    if (!lbl) return;
+
+    var t = document.createElement('span');
+    t.className = 'rl-t';
+    t.innerHTML = lbl.innerHTML;
+    if (lbl.getAttribute('dir')) t.setAttribute('dir', lbl.getAttribute('dir'));
+
+    var dl = document.createElement('a');
+    dl.className = 'dl';
+    dl.href = lbl.getAttribute('href') || '#';
+    dl.setAttribute('download', '');
+    dl.setAttribute('rel', 'noopener');
+    dl.setAttribute('aria-label', 'تحميل');
+    dl.setAttribute('title', 'تحميل');
+    dl.innerHTML = DL;
+
+    lbl.parentNode.replaceChild(t, lbl);
+
+    var pv = row.querySelector('a.vw');
+    if (pv) preview(pv);
+
+    row.appendChild(dl);          /* last in DOM = leftmost in RTL */
+    row.dataset.v7 = '1';
+  }
+
+  function isFile(a) {
+    var h = a.getAttribute('href') || '';
+    return a.hasAttribute('download') || /\.(pdf|xlsx|docx|zip|pptx)(\?|#|$)/i.test(h);
+  }
+
+  function run() {
+    /* rows already built by app.js / ui-v4.js */
+    [].forEach.call(document.querySelectorAll('.res-row'), build);
+
+    /* a file link that never got a row (pages with few resources, extras pages) */
+    [].forEach.call(document.querySelectorAll('a.pdf-link'), function (a) {
+      if (a.closest('.res-row') || a.dataset.v7) return;
+      if (!isFile(a)) return;                       /* "رجوع للكورس" stays a plain link */
+      var v = a.nextElementSibling;
+      if (!v || v.tagName !== 'A' || !v.classList.contains('vw')) return;
+      var row = document.createElement('div');
+      row.className = 'res-row';
+      a.parentNode.insertBefore(row, a);
+      a.classList.add('rl');
+      a.removeAttribute('style');
+      v.removeAttribute('style');
+      row.appendChild(a);
+      row.appendChild(v);
+      build(row);
+    });
+
+    /* any preview link still standing on its own */
+    [].forEach.call(document.querySelectorAll('a.vw'), preview);
+  }
+
+  function boot() {
+    try { css(); } catch (e) {}
+    run();
+    [400, 900, 1600, 2600, 4200, 6500].forEach(function (t) {
+      setTimeout(function () { try { run(); } catch (e) {} }, t);
+    });
+    try {
+      var tm = null;
+      new MutationObserver(function () {
+        clearTimeout(tm);
+        tm = setTimeout(function () { try { run(); } catch (e) {} }, 120);
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

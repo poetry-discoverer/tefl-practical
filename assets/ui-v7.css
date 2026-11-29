@@ -1,0 +1,106 @@
+/* ============================================================
+   آداب الإنجليزية — UI v7  ·  resource rows (2026-11-29)
+   One row = title + [معاينة] + [⬇ download icon button].
+   The row itself no longer downloads; only the purple icon button does.
+   Loaded last (after ui-v4 / ui-v5 / ui-v6). Nothing else changes.
+   ============================================================ */
+
+.res-list.res-list{
+  display:grid!important;
+  gap:8px!important;
+  margin:14px 0 10px!important;
+  text-align:start!important;
+}
+
+/* row shell */
+.res-row.res-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:58px!important;
+  margin:8px 0!important;
+  padding:8px 12px 8px 8px!important;
+  background:#fff!important;
+  border:1px solid #e7e2f7!important;
+  border-radius:16px!important;
+  box-shadow:0 1px 2px rgba(59,47,143,.05)!important;
+  text-decoration:none!important;
+  cursor:default!important;
+}
+.res-list.res-list .res-row.res-row.res-row{margin:0!important}
+
+/* the title — plain text now, not a link */
+.res-row.res-row .rl-t{
+  display:-webkit-box!important;
+  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;
+  overflow:hidden!important;
+  min-width:0!important;
+  font-size:.84rem!important;
+  font-weight:800!important;
+  line-height:1.45!important;
+  color:#3a3178!important;
+  text-align:start!important;
+  text-decoration:none!important;
+}
+
+/* معاينة — soft outlined pill */
+.res-row.res-row .pv{
+  flex:none!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-height:42px!important;
+  min-width:0!important;
+  padding:0 12px!important;
+  font-size:.74rem!important;
+  font-weight:800!important;
+  line-height:1!important;
+  color:#5b4bc4!important;
+  background:#f6f3ff!important;
+  border:1px solid #ded5f8!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+  direction:rtl!important;
+}
+.res-row.res-row .pv:hover{background:#ede8ff!important;border-color:#cfc3f4!important}
+
+/* ⬇ download — the only thing that downloads */
+.res-row.res-row .dl{
+  flex:none!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:42px!important;
+  height:42px!important;
+  padding:0!important;
+  border-radius:13px!important;
+  color:#fff!important;
+  background:linear-gradient(180deg,#6f5edb 0%,#5b4bc4 100%)!important;
+  border:0!important;
+  box-shadow:0 3px 9px rgba(91,75,196,.30)!important;
+  text-decoration:none!important;
+  transition:transform .12s ease,box-shadow .12s ease!important;
+}
+.res-row.res-row .dl:hover{box-shadow:0 5px 14px rgba(91,75,196,.38)!important}
+.res-row.res-row .dl:active{transform:translateY(1px) scale(.97)!important;box-shadow:0 2px 6px rgba(91,75,196,.28)!important}
+
+/* shared icon size + focus rings */
+.v7-i{width:18px!important;height:18px!important;display:block!important;flex:none!important}
+.res-row.res-row .pv .v7-i{width:16px!important;height:16px!important}
+.res-row.res-row .dl:focus-visible,.res-row.res-row .pv:focus-visible{outline:2px solid #8f7dea!important;outline-offset:2px!important}
+
+/* very narrow phones: keep both buttons on one line, tighten the pill */
+@media(max-width:360px){
+  .res-row.res-row{gap:6px!important;padding:7px 10px 7px 7px!important}
+  .res-row.res-row .pv{padding:0 9px!important;gap:5px!important}
+  .res-row.res-row .dl{width:40px!important;height:40px!important}
+}
+
+@media(min-width:760px){
+  .res-list.res-list{grid-template-columns:1fr 1fr!important}
+}
