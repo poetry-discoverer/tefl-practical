@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    ui-tefl-port.css  -  ports the Adab visual fixes to TEFL Practical and
    TeacherRecord. Load LAST, after style.css / player.css / ui-v*.css.
@@ -14,7 +15,7 @@
 
 /* ---------- 1. header block: 148px (180 with the level row) -------------- */
 .topbar{
-  position:sticky; top:0; z-index:50;
+  position:relative; top:0; z-index:50;
   background:var(--brand) !important;
   border:0 !important; border-radius:0 !important;
   padding:0 14px 10px !important;
@@ -92,7 +93,7 @@
 
 /* ---------- 3. lesson band: 64px ---------------------------------------- */
 #lhead{
-  position:sticky !important; top:148px; z-index:40;
+  position:sticky !important; top:0; z-index:40;
   display:grid !important; grid-template-columns:38px 1fr auto !important;
   align-items:center !important; gap:10px !important;
   height:64px !important; min-height:0 !important;
