@@ -117,8 +117,8 @@ function blockLang(e){ const t=e.textContent; const a=(t.match(AR_RE)||[]).lengt
 function setupTabs(card){ const box=card&&card.querySelector('.pl-text'); if(!box||card.querySelector('.pl-tabs')) return;
   const bl=leafBlocks(box); bl.forEach(e=>e.dataset.l=blockLang(e)); const hasAr=bl.some(e=>e.dataset.l==='ar'), hasEn=bl.some(e=>e.dataset.l==='en'); if(!(hasAr&&hasEn)) return;
   const bar=document.createElement('div'); bar.className='pl-tabs'; bar.innerHTML='<button type="button" class="pl-tab" data-l="en">English</button><button type="button" class="pl-tab" data-l="ar">عربي</button>';
-  box.parentNode.insertBefore(bar,box);
-  const apply=l=>{ bl.forEach(e=>e.classList.toggle('pl-hid',e.dataset.l!==l)); bar.querySelectorAll('.pl-tab').forEach(b=>b.classList.toggle('on',b.dataset.l===l)); };
+  /* both languages shown together, stacked (no tabs) */
+  const apply=l=>{ bl.forEach(e=>e.classList.remove('pl-hid')); };
   let init=bl[0].dataset.l;
   apply(init); card._apply=apply;
   bar.querySelectorAll('.pl-tab').forEach(b=>{ b.onclick=()=>{ card._man=true; apply(b.dataset.l); try{ localStorage.setItem('pltab',b.dataset.l); }catch(e){} langSeek(card,b.dataset.l); }; }); }
