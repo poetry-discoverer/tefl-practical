@@ -378,7 +378,7 @@ else document.addEventListener('click',function(e){try{var l=e.target&&e.target.
 
 /* clip queue guard: our four clips never overlap; a clip requested while another plays is skipped (basmala->salawat chains run on 'ended') */
 (function(){try{var P=HTMLMediaElement.prototype,op=P.play,cur=null;
-P.play=function(){try{var s=this.currentSrc||this.src||'';if(/\/praise-\d+\.mp3/.test(s)){var LC=window.__lastClip;if((cur&&!cur.ended&&!cur.paused&&cur.currentTime>0)||(LC&&Date.now()-LC.t<1200)||(window.__praiseCur&&window.__praiseCur!==this&&!window.__praiseCur.ended&&!window.__praiseCur.paused)){return Promise.resolve()}window.__praiseCur=this}if(/\/(basmala|salawat|alhamdulillah)\.mp3/.test(s)){
+P.play=function(){try{var s=this.currentSrc||this.src||'';if(!/\/(praise-\d+|basmala|salawat|alhamdulillah|welcome-\d)\.mp3/.test(s)&&!this.__nc){var V=window.__voices=window.__voices||[];if(V.indexOf(this)<0)V.push(this);V.forEach(function(x){if(x!==this&&!x.paused){try{x.pause()}catch(e){}}},this);try{[].forEach.call(document.querySelectorAll('audio'),function(x){if(x!==this&&!x.paused)try{x.pause()}catch(e){}},this)}catch(e){}}if(/\/praise-\d+\.mp3/.test(s)){var LC=window.__lastClip;if((cur&&!cur.ended&&!cur.paused&&cur.currentTime>0)||(LC&&Date.now()-LC.t<1200)||(window.__praiseCur&&window.__praiseCur!==this&&!window.__praiseCur.ended&&!window.__praiseCur.paused)){return Promise.resolve()}window.__praiseCur=this}if(/\/(basmala|salawat|alhamdulillah)\.mp3/.test(s)){
 if(cur&&cur!==this&&!cur.ended&&!cur.paused&&cur.currentTime>0){return Promise.resolve()}
 var nm=(s.match(/\/(basmala|salawat|alhamdulillah)\.mp3/)||[])[1],L=window.__lastClip;
 if(nm==='alhamdulillah'&&L&&(L.n==='basmala'||L.n==='salawat')&&Date.now()-L.t<8000){return Promise.resolve()}
@@ -1067,7 +1067,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=25';
+    l.href = B + 'ui-v11.css?v=26';
     document.head.appendChild(l);
   }
 
