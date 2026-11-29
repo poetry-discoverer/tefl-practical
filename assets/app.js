@@ -66,7 +66,7 @@ function refreshHeader(){
     const lv=levelOf(s.xp||0); let st=document.getElementById('lvstrip');
     if(!st){ const h=document.querySelector('header.topbar'); if(h){ st=document.createElement('div'); st.id='lvstrip'; st.className='lvstrip'; h.insertAdjacentElement('afterend',st); } }
     if(st){ const g=s.goal||50, dx=(s.daily&&s.daily.d===dayKey())?s.daily.xp:0, dp=Math.min(1,dx/g), C=2*Math.PI*11, bp=(location.pathname.indexOf('/lessons/')>-1?'../':'')+'progress.html#badges', nb=Object.keys(s.badges||{}).length;
-      const ring='<svg class="ring" width="30" height="30" viewBox="0 0 28 28" role="img" aria-label="الهدف اليومي: '+Math.min(dx,g)+' من '+g+' نقطة"><circle cx="14" cy="14" r="11" fill="none" stroke="#e5e5e5" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="'+(dp>=1?'#58cc02':'#1cb0f6')+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(C*dp).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 14 14)"/>'+(dp>=1?'<text x="14" y="18.5" text-anchor="middle" font-size="12" fill="#58cc02" font-weight="900">✓</text>':'')+'</svg>';
+      const ring='<svg class="ring" width="30" height="30" viewBox="0 0 28 28" role="img" aria-label="الهدف اليومي: '+Math.min(dx,g)+' من '+g+' نقطة"><circle cx="14" cy="14" r="11" fill="none" stroke="#e4e0f2" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="'+(dp>=1?'#35a672':'#6a5ad6')+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(C*dp).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 14 14)"/>'+(dp>=1?'<text x="14" y="18.5" text-anchor="middle" font-size="12" fill="#35a672" font-weight="900">✓</text>':'')+'</svg>';
       st.innerHTML='<div class="wrap">'+ring+'<span class="lvn">مستوى '+lv.L+'</span><span class="lvbar" role="progressbar" aria-label="التقدم للمستوى التالي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+lv.pct+'"><i style="width:'+lv.pct+'%"></i></span><span class="lvx">'+(s.xp||0)+' / '+lv.hi+'</span><a class="lvb" href="'+bp+'" aria-label="أوسمتي: '+nb+'">🏅 '+nb+'</a></div>'; } }
   flushToasts(); renderBadges(); a11y();
   document.querySelectorAll('[data-overall]').forEach(el=>{
@@ -115,7 +115,7 @@ function confetti(){
   const c = document.getElementById('confetti'); if(!c) return;
   const ctx = c.getContext('2d');
   c.width = innerWidth; c.height = innerHeight;
-  const colors = ['#58cc02','#1cb0f6','#ffc800','#ce82ff','#ff4b4b'];
+  const colors = ['#35a672','#6a5ad6','#ffc800','#a98bf0','#e5595f'];
   const parts = Array.from({length:140},()=>({
     x: innerWidth/2 + (Math.random()-.5)*260, y: innerHeight*0.35,
     vx:(Math.random()-.5)*12, vy:-Math.random()*11-4, g:.32,
@@ -455,7 +455,7 @@ var b=document.createElement('button');b.id='zbtn';b.type='button';b.textContent
 b.setAttribute('style','white-space:nowrap;flex:none;cursor:pointer;font:inherit;font-weight:800;font-size:.9rem');
 var pn=document.createElement('div');pn.id='zpanel';pn.hidden=true;
 pn.setAttribute('style','flex:1 1 100%;order:9;display:none;gap:8px;align-items:center;justify-content:center;padding:8px 0;flex-wrap:wrap');
-function mk(t,f){var x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('style','min-width:56px;padding:8px 14px;border-radius:12px;border:2px solid #e5e5e5;background:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer');x.addEventListener('click',function(){f();z=Math.round(Math.max(.8,Math.min(1.4,z))*100)/100;try{localStorage.setItem(K,String(z))}catch(e){}ap();lb.textContent=Math.round(z*100)+'%'});return x}
+function mk(t,f){var x=document.createElement('button');x.type='button';x.textContent=t;x.setAttribute('style','min-width:56px;padding:8px 14px;border-radius:12px;border:2px solid #e4e0f2;background:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer');x.addEventListener('click',function(){f();z=Math.round(Math.max(.8,Math.min(1.4,z))*100)/100;try{localStorage.setItem(K,String(z))}catch(e){}ap();lb.textContent=Math.round(z*100)+'%'});return x}
 var lb=document.createElement('span');lb.style.cssText='font-weight:800;min-width:48px;text-align:center';lb.textContent=Math.round(z*100)+'%';
 pn.appendChild(mk('A\u2212',function(){z-=.1}));pn.appendChild(lb);pn.appendChild(mk('A+',function(){z+=.1}));pn.appendChild(mk('\u21BA \u0627\u0644\u0623\u0635\u0644',function(){z=1}));
 b.addEventListener('click',function(){var o=pn.style.display==='none';pn.style.display=o?'flex':'none'});
