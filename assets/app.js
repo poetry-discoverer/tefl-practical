@@ -183,6 +183,7 @@ return C})();
   var shown=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(shown) return; shown=true;
+    if(/\/(lessons\/|exam|quiz|test|module)/.test(location.pathname)||document.querySelector('#plc,.pl-card')) return;
     var b=document.createElement('button'); b.type='button';
     b.textContent='✅ في تحديث جديد للموقع، اضغط هنا للتحديث';
     b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:90;padding:14px 16px;border:0;border-radius:16px;background:#2f7d00;color:#fff;font:700 1.05rem inherit;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
@@ -1066,7 +1067,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=19';
+    l.href = B + 'ui-v11.css?v=20';
     document.head.appendChild(l);
   }
 
