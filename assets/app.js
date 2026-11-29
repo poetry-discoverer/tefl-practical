@@ -475,3 +475,7 @@ function busy(){for(var i=on.length-1;i>=0;i--){var e=on[i];if(!e||e.paused||e.e
 var z=null;
 setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy())return;if(!z){z=new Audio(base+'salawat.mp3');z.preload='auto'}z.currentTime=0;var q=z.play();if(q&&q.catch)q.catch(function(){})}catch(e){}},30000);
 }catch(e){}})();
+
+/*hl3*/ (function(){ try{ var a=document.querySelector('.topbar .logo'); if(!a||a.dataset.hl) return; var im=a.querySelector('img'); var src=im?im.getAttribute('src'):''; a.dataset.hl='1';
+  a.innerHTML='<span class="hl-t hl-l">English is</span><img class="hl-i" src="'+src+'" alt="" width="128" height="128"><span class="hl-t hl-r">very easy</span>';
+  var l=document.createElement('link'); l.rel='stylesheet'; var sc=[...document.scripts].find(function(x){return /assets\/app\.js/.test(x.src)}); l.href=(sc?sc.src.replace(/app\.js.*$/,''):'assets/')+'header.css?v=hl3'; document.head.appendChild(l); }catch(e){} })();
