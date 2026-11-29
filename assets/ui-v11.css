@@ -374,3 +374,11 @@ html body main.wrap #lhead.lesson-head{
 
 header.topbar .logo,header.topbar a.logo:visited{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .lesson-head>p{color:rgba(255,255,255,.9)!important}
+
+/* v11.1 fixes: stacked feedback panels, bottom nav labels, praise popup never blocks taps */
+.pl-fb.no{position:static!important;border-radius:14px!important;margin-bottom:8px!important}
+.navrow{display:flex!important;gap:8px!important;flex-wrap:nowrap!important}
+.navrow>span:empty{display:none!important}
+.navrow .btn{flex:1 1 0!important;min-width:0!important;white-space:nowrap!important;padding-inline:8px!important;font-size:.8rem!important;justify-content:center}
+.praise{pointer-events:none!important}
+.praise .px{pointer-events:auto!important}
