@@ -230,7 +230,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* welcome-splash */
 (function(){try{
-if(sessionStorage.getItem('wlc2'))return; sessionStorage.setItem('wlc2','1');window.__wlcSplash=true;
+return; /*welcome splash removed 29 Nov*/
 var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var css='#wlc{position:fixed;inset:0;z-index:99999;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#2b6df0 0%,#1b2a8a 45%,#0b1040 100%);transition:opacity .6s;perspective:900px;-webkit-tap-highlight-color:transparent}#wlc.out{opacity:0}'
 +'#wlc .rays{position:absolute;left:50%;top:34%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.13) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);'+(rm?'':'animation:wspin 40s linear infinite')+'}'
