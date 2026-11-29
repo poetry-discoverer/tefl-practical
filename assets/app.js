@@ -1066,7 +1066,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=17';
+    l.href = B + 'ui-v11.css?v=18';
     document.head.appendChild(l);
   }
 
@@ -1180,6 +1180,7 @@ function accents() {
     css();
     document.documentElement.classList.add('v11');
     strip(); goalCard(); band(); accents(); streakLive(); watchXp(); watchLevel();
+    try{window.addEventListener('load',band);window.addEventListener('resize',band);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(band);if(window.ResizeObserver){var ro=new ResizeObserver(function(){band()});document.querySelectorAll('.lesson-head h1').forEach(function(h){ro.observe(h)})}}catch(e){}
     [300, 900, 1800, 3200].forEach(function (t) { setTimeout(function () { strip(); goalCard(); band(); accents(); streakLive(); watchXp(); watchLevel(); }, t); });
     if (typeof MutationObserver !== 'undefined') {
       try {
