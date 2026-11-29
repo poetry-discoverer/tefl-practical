@@ -132,3 +132,13 @@
 .pl-st{border:2px solid #e4e0f2;background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;color:#1a73b8;cursor:pointer;min-width:84px}
 .pl-st:disabled{opacity:.4;cursor:default}
 .bi-oa{display:block;direction:rtl;text-align:right;font-size:.8em;font-weight:600;color:#5a5670;margin-top:2px}
+
+/* card dots + restart row (TEFL) */
+.pl-rail2{display:flex;align-items:center;gap:8px;margin:8px 0 6px;direction:rtl}
+.pl-rail2 .pr-r{flex:0 0 auto;height:34px;padding:0 12px;border-radius:12px;border:1px solid #d9d4ee;background:#fff;color:#3b3470;font:700 13px/1 inherit;font-family:inherit}
+.pl-rail2 .pr-d{flex:1;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;direction:rtl;padding:10px 2px}
+.pl-rail2 .pr-d::-webkit-scrollbar{display:none}
+.pl-rail2 .pr-d i{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:#e2ddf0;cursor:pointer;position:relative}
+.pl-rail2 .pr-d i::after{content:'';position:absolute;inset:-12px -2px}
+.pl-rail2 .pr-d i.d{background:#348700}
+.pl-rail2 .pr-d i.c{background:#348700;box-shadow:0 0 0 3px rgba(52,135,0,.25)}
