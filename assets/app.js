@@ -1009,6 +1009,11 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     l.rel = 'stylesheet';
     l.href = B + 'ui-v11.css?v=32';
     document.head.appendChild(l);
+    var t = document.createElement('link');
+    t.id = 'ui-tefl-port-css';
+    t.rel = 'stylesheet';
+    t.href = B + 'ui-tefl-port.css?v=1';
+    document.head.appendChild(t);
   }
 
   /* the level strip is built by app.js after load; give it the band look
