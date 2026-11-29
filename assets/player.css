@@ -131,3 +131,4 @@
 .pl-stl{font-weight:800;color:#444;font-size:15px;text-align:center;flex:1}
 .pl-st{border:2px solid #e4e0f2;background:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;color:#1a73b8;cursor:pointer;min-width:84px}
 .pl-st:disabled{opacity:.4;cursor:default}
+.bi-oa{display:block;direction:rtl;text-align:right;font-size:.8em;font-weight:600;color:#5a5670;margin-top:2px}
