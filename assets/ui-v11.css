@@ -419,3 +419,5 @@ body.atc-on #lhead .tags{display:none}
 .parts a{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid #e2daf8;background:#fff;color:#5b4bc4;font-weight:900;font-size:.85rem;text-decoration:none}
 .parts a[aria-current="page"]{background:#5b4bc4;border-color:#5b4bc4;color:#fff}
 .parts a .pc{font-size:.75rem;font-weight:800;opacity:.75}
+details.accx>summary small{display:none}
+details.accx>summary{min-height:48px;padding:8px 12px;font-size:.95rem;white-space:nowrap}

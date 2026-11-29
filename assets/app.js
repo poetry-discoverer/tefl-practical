@@ -1068,7 +1068,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=28';
+    l.href = B + 'ui-v11.css?v=32';
     document.head.appendChild(l);
   }
 
@@ -1204,13 +1204,13 @@ function accents() {
 if(!/\/lessons\//.test(location.pathname)) return;
 function build(){
   var h=document.getElementById('lhead'); if(!h) return;
-  var d=h.querySelector(':scope>details.accx');
+  var d=document.querySelector('details.accx');
   if(!d){ d=document.createElement('details'); d.className='accx'; var s=document.createElement('summary'); s.innerHTML='<span class="em">📎</span> ملحقات الدرس <small>(PDF · خريطة ذهنية · أوفلاين)</small>'; d.appendChild(s);
     d.addEventListener('toggle',function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }); }
   var moved=0; [].slice.call(h.children).forEach(function(c){
     if(c===d||c.classList.contains('emoji')||c.tagName==='H1'||c.tagName==='P'||c.classList.contains('tags')||c.classList.contains('h1-en')) return;
     d.appendChild(c); moved++; });
-  if(moved&&!d.parentNode) h.appendChild(d); if(d.parentNode){ document.body.classList.add('atc-on'); if(!d.__m){ d.__m=1; var sm=d.querySelector('summary'); if(sm&&!sm.querySelector('.atc-n')){ var n=d.querySelectorAll('a').length; var c=document.createElement('span'); c.className='atc-n'; c.textContent=n+' ملفات'; sm.appendChild(c); } try{ if(localStorage.getItem('atcOpen')==='1') d.open=true; }catch(e){} d.addEventListener('toggle',function(){ try{ localStorage.setItem('atcOpen',d.open?'1':'0'); }catch(e){} }); } }
+  if(moved&&!d.parentNode) h.parentNode.insertBefore(d,h.nextSibling); if(d.parentNode&&d.previousElementSibling!==h&&d.closest('#lhead')) h.parentNode.insertBefore(d,h.nextSibling); try{ [].forEach.call(document.querySelectorAll('#lhead .res-list'),function(e){ if(!e.children.length) e.remove(); }); var ns=document.querySelector('.nosound'); if(ns&&d.querySelector('summary')&&!d.querySelector('.atc-soon')){ ns.remove(); var ch=document.createElement('span'); ch.className='atc-n atc-soon'; ch.textContent='الصوت قريبًا'; d.querySelector('summary').appendChild(ch); } }catch(e){} if(d.parentNode){ document.body.classList.add('atc-on'); if(!d.__m){ d.__m=1; var sm=d.querySelector('summary'); if(sm&&!sm.querySelector('.atc-n')){ var n=d.querySelectorAll('a').length; var c=document.createElement('span'); c.className='atc-n'; c.textContent=n+' ملفات'; sm.appendChild(c); } try{ if(localStorage.getItem('atcOpen')==='1') d.open=true; }catch(e){} d.addEventListener('toggle',function(){ try{ localStorage.setItem('atcOpen',d.open?'1':'0'); }catch(e){} }); } }
 }
 function go(){ build(); var h=document.getElementById('lhead'); if(h&&window.MutationObserver){ new MutationObserver(function(){ build(); }).observe(h,{childList:true}); } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
