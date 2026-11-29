@@ -178,3 +178,8 @@ html body .lvstrip,body .lvstrip,body.atc-on .lvstrip{
 }
 
 #lvstrip{border-radius:0 0 var(--r-lg) var(--r-lg) !important; border:0 !important}
+
+/* band: hide tags like Adab so the full lesson title shows */
+html body #lhead .tags,html body.atc-on #lhead .tags,html body main.wrap #lhead .tags{display:none !important}
+html body #lhead{grid-template-columns:38px 1fr !important}
+html body #lhead h1{font-size:15px !important}
