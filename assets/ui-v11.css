@@ -373,3 +373,4 @@ html body main.wrap #lhead.lesson-head{
 }
 
 header.topbar .logo,header.topbar a.logo:visited{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.lesson-head>p{color:rgba(255,255,255,.9)!important}
