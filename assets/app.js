@@ -506,7 +506,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v7-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v7.css?v=7';
+    l.href = B + 'ui-v7.css?v=71';
     document.head.appendChild(l);
   }
 
@@ -547,9 +547,21 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     row.dataset.v7 = '1';
   }
 
+  var FILE_RX = /\.(pdf|xlsx|docx|pptx|zip|rar|mp3|m4a|wav|ogg|png|jpe?g|webp)(\?|#|$)/i;
   function isFile(a) {
     var h = a.getAttribute('href') || '';
-    return a.hasAttribute('download') || /\.(pdf|xlsx|docx|zip|pptx)(\?|#|$)/i.test(h);
+    return a.hasAttribute('download') || FILE_RX.test(h);
+  }
+  function makePreview(a) {
+    var h = a.getAttribute('href') || '';
+    if (!h) return null;
+    var v = document.createElement('a');
+    v.className = 'vw';
+    v.href = /\.xlsx/i.test(h) ? 'https://docs.google.com/viewer?url=' + encodeURIComponent(new URL(h, location.href).href) : h;
+    v.setAttribute('target', '_blank');
+    v.setAttribute('rel', 'noopener');
+    a.parentNode.insertBefore(v, a.nextSibling);
+    return v;
   }
 
   function run() {
@@ -561,7 +573,8 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
       if (a.closest('.res-row') || a.dataset.v7) return;
       if (!isFile(a)) return;                       /* "رجوع للكورس" stays a plain link */
       var v = a.nextElementSibling;
-      if (!v || v.tagName !== 'A' || !v.classList.contains('vw')) return;
+      if (!v || v.tagName !== 'A' || !v.classList.contains('vw')) v = makePreview(a);
+      if (!v) return;
       var row = document.createElement('div');
       row.className = 'res-row';
       a.parentNode.insertBefore(row, a);
@@ -571,6 +584,26 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
       row.appendChild(a);
       row.appendChild(v);
       build(row);
+    });
+
+    [].forEach.call(document.querySelectorAll('button.pdf-link'), function (b) {
+      if (b.closest('.res-row') || b.dataset.v7) return;
+      var row = document.createElement('div');
+      row.className = 'res-row';
+      b.parentNode.insertBefore(row, b);
+      var t = document.createElement('span');
+      t.className = 'rl-t';
+      t.textContent = 'الدرس أوفلاين';
+      b.removeAttribute('style');
+      b.classList.add('dlx');
+      row.appendChild(t);
+      row.appendChild(b);
+      row.dataset.v7 = '1';
+    });
+
+    [].forEach.call(document.querySelectorAll('.res-row .appendix, .res-row details.mm'), function (d) {
+      var row = d.closest('.res-row');
+      if (row && row.parentNode) row.parentNode.insertBefore(d, row.nextSibling);
     });
 
     /* any preview link still standing on its own */
