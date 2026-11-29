@@ -439,8 +439,7 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);el
 var tb=null,last=0,tk=false;
 function init(){tb=document.querySelector('.topbar');if(!tb)return;last=window.pageYOffset||0;
 addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;var y=window.pageYOffset||0,d=y-last;
-if(y<60){tb.classList.remove('tb-hide')}else if(d>8){tb.classList.add('tb-hide')}else if(d<-8){tb.classList.remove('tb-hide')}
-if(Math.abs(d)>8)last=y})},{passive:true});}
+if(y<24){tb.classList.remove('tb-hide');last=y}else if(d>2){tb.classList.add('tb-hide');last=y}else if(d<-60){tb.classList.remove('tb-hide');last=y}})},{passive:true});}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',function(){setTimeout(init,200)});else setTimeout(init,200);
 }catch(e){}})();
 
@@ -820,7 +819,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v10-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v10.css?v=102';
+    l.href = B + 'ui-v10.css?v=103';
     document.head.appendChild(l);
   }
 
