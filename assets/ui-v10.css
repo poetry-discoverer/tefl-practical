@@ -275,3 +275,9 @@ body .lvstrip .wrap a.lvb{min-width:0!important;min-height:0!important;width:aut
 
 /* v10.2 header: opaque so page never shows through; slides up on first scroll */
 html body header.topbar{background:#fff!important;backdrop-filter:none!important;border-bottom:1px solid var(--v10-hair,#e4e0f2)!important}
+
+/* v10.3 download buttons visible again: v9 removed the gradient, leaving white icon on no background */
+.res-row.res-row.res-row .dl,.res-row.res-row.res-row .dlx{background:#5b4bc4!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:0 3px 8px rgba(91,75,196,.30)!important;width:44px!important;height:44px!important;min-height:44px!important}
+.res-row.res-row.res-row .dlx{width:auto!important;padding:0 14px!important}
+.res-row.res-row.res-row .dl svg{width:20px!important;height:20px!important;stroke:#fff!important;stroke-width:2.2!important}
+.res-row.res-row.res-row .dl:hover,.res-row.res-row.res-row .dlx:hover{background:#4b3dae!important}
