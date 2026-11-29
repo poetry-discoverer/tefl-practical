@@ -45,7 +45,7 @@ async function paint(){
   const ok=c?!!(await c.match(pageUrl(id))):true;
   const d=document.createElement('div');d.className='node-row fade in';d.style.cursor='default';
   const done=q.done&&q.done[id];
-  d.innerHTML='<a class="node'+(done?' done':'')+'" href="lessons/'+id+'.html"><span class="em">'+(done?'✅':'📥')+'</span></a><div class="node-label">'+(TT[id]||id)+'<small>'+fmt(off[id])+(ok?' · جاهز للأوفلاين':' · الملفات ناقصة، حمّله تاني من الدرس')+'</small></div>';
+  d.innerHTML='<a class="node'+(done?' done':'')+'" href="lessons/'+id+'.html" aria-label="&#x27;+(TT[id]||id)+&#x27;&#x27;+fmt(off[id])+(ok?&#x27; · جاهز للأوفلاين&#x27;:&#x27; · الملفات ناقصة، حمّله تاني من الدرس&#x27;)+&#x27;"><span class="em">'+(done?'✅':'📥')+'</span></a><div class="node-label">'+(TT[id]||id)+'<small>'+fmt(off[id])+(ok?' · جاهز للأوفلاين':' · الملفات ناقصة، حمّله تاني من الدرس')+'</small></div>';
   const b=document.createElement('button');b.className='pdf-link';b.textContent='🗑️';b.title='احذف';b.style.cssText='cursor:pointer;font-family:inherit;font-size:1.3rem;padding:10px 14px';
   b.onclick=async()=>{if(!confirm('تحذف الدرس ده من الدروس المتحملة؟'))return;const cc=await caches.open(CN);for(const u of urls(id))await cc.delete(u);const s=state();delete s.off[id];save(s);paint()};
   d.appendChild(b);
