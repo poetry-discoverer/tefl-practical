@@ -383,3 +383,4 @@ header.topbar .logo,header.topbar a.logo:visited{color:#fff!important;-webkit-te
 .praise{pointer-events:none!important}
 .praise .px{pointer-events:auto!important}
 .lesson-head.lesson-head>p{color:rgba(255,255,255,.92)!important}.lesson-head.lesson-head .tags *,.lesson-head.lesson-head .tag{color:#fff!important}
+.lesson-head.lesson-head details.mm,.lesson-head.lesson-head details.mm summary,.lesson-head.lesson-head details.mm *{color:#44379c!important;-webkit-text-fill-color:#44379c!important}
