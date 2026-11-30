@@ -1,0 +1,16 @@
+:root{
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --t-kicker:11px; --t-meta:12px; --t-body:15px; --t-title:17px; --t-h2:20px;
+  --r-pill:999px; --r-lg:18px; --r-md:14px; --r-sm:12px;
+  --ink:#2f2d45; --ink-2:#6b6483; --ink-3:#9a94ad;
+  --line:#e6e2f2; --bg:#f7f6fc; --surface:#fff;
+  --brand:#5b4bc4; --brand-d:#44379c; --brand-soft:#eeebfb;
+  --accent:#35a672; --accent-d:#298659; --accent-soft:#e8f6ee;
+  --gold:#ffc800; --red:#e5595f;
+  --h-header:102px; --h-band:64px; --h-ctl:44px; --h-ctl-lg:48px;
+  --sh-1:0 1px 2px rgba(47,45,69,.06); --sh-2:0 8px 24px rgba(47,45,69,.12);
+}
+
+/* critical-icons: a missing stylesheet must never show giant icons */
+svg.i10,.em svg{width:1.1em;height:1.1em;max-width:64px;max-height:64px}
+button svg,a svg,summary svg,details svg{max-width:64px;max-height:64px}

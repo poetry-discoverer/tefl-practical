@@ -1,11 +1,11 @@
-const SITE=({'poetry-journey':{ls:'poetryJourneyV1',cn:'poetry-offline',sets:['poetry','intensive','analysis','grammar','all']},'learn-tefl':{ls:'learnTeflV1',cn:'tefl-offline',sets:['all']},'tefl-practical':{ls:'learnTeflPracticalV1',cn:'tefl2-offline',sets:['all']}})[location.pathname.split('/')[1]]||{ls:'poetryJourneyV1',cn:'poetry-offline',sets:['poetry','intensive','analysis','grammar','all']};
+const SITE=({'poetry-journey':{ls:'poetryJourneyV1',cn:'poetry-offline',sets:['poetry','intensive','analysis','grammar','all']},'learn-tefl':{ls:'learnTeflV1',cn:'tefl-offline',sets:['all'],wl:'Teacher',wr:'Record',hi:1},'tefl-practical':{ls:'learnTeflPracticalV1',cn:'tefl2-offline',sets:['all'],wl:'TEFL',wr:'Practical',hi:1}})[location.pathname.split('/')[1]]||{ls:'poetryJourneyV1',cn:'poetry-offline',sets:['poetry','intensive','analysis','grammar','all']};
 // رحلة الشعر الإنجليزي — progress + gamification (local, private draft)
 const LS_KEY = SITE.ls;
 function state(){ try{return JSON.parse(localStorage.getItem(LS_KEY))||{done:{},xp:0,answers:{}}}catch(e){return{done:{},xp:0,answers:{}}} }
 function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function touchStreak(s){ const t=dayKey(), y=dayKey(new Date(Date.now()-864e5)); const k=s.streak||(s.streak={n:0,last:'',best:0});
   if(k.last===t) return; k.n=(k.last===y)?k.n+1:1; k.last=t; k.best=Math.max(k.best||0,k.n); }
-function levelOf(xp){ const L=Math.floor(Math.sqrt(Math.max(0,xp)/50))+1, lo=50*(L-1)*(L-1), hi=50*L*L; return {L,lo,hi,pct:Math.round((xp-lo)/(hi-lo)*100)}; }
+function levelOf(xp){ const L=Math.floor(Math.sqrt(Math.max(0,xp)/200))+1, lo=200*(L-1)*(L-1), hi=200*L*L; return {L,lo,hi,pct:Math.round((xp-lo)/(hi-lo)*100)}; }
 const BADGES=[
  {id:'st3',e:'🔥',t:'٣ أيام ورا بعض',f:s=>(s.streak&&s.streak.best||0)>=3},
  {id:'st7',e:'🔥',t:'أسبوع كامل',f:s=>(s.streak&&s.streak.best||0)>=7},
@@ -24,7 +24,7 @@ const BADGES=[
  {id:'exam',e:'🧪',t:'أول امتحان',f:s=>Object.keys(s.exams||{}).length>=1}
 ];
 window.__toasts=window.__toasts||[];
-function dailyAdd(s,d){ const t=dayKey(); if(!s.daily||s.daily.d!==t) s.daily={d:t,xp:0,hit:false}; s.daily.xp+=d; if(!s.daily.hit&&s.daily.xp>=(s.goal||50)){ s.daily.hit=true; s.goalHit=true; window.__toasts.push('🎯 خلصت هدف النهارده!'); } }
+function dailyAdd(s,d){ const t=dayKey(); if(!s.daily||s.daily.d!==t) s.daily={d:t,xp:0,hit:false}; s.daily.xp+=d; if(!s.daily.hit&&s.daily.xp>=(s.goal||200)){ s.daily.hit=true; s.goalHit=true; window.__toasts.push('🎯 خلصت هدف النهارده!'); } }
 function awardBadges(s){ s.badges=s.badges||{}; BADGES.forEach(b=>{ if(!s.badges[b.id]&&b.f(s)){ s.badges[b.id]=Date.now(); window.__toasts.push(b.e+' وسام جديد: '+b.t); } }); }
 function flushToasts(){ const q=window.__toasts.splice(0); if(!q.length) return; let box=document.getElementById('toasts'); if(!box){ box=document.createElement('div'); box.id='toasts'; box.setAttribute('role','status'); box.setAttribute('aria-live','polite'); document.body.appendChild(box); }
   q.forEach((m,i)=>setTimeout(()=>{ const d=document.createElement('div'); d.className='toast'; d.textContent=m; box.appendChild(d); setTimeout(()=>d.remove(),3800); },i*900)); }
@@ -64,8 +64,8 @@ function refreshHeader(){
   { const k=s.streak||{n:0,last:''}, t=dayKey(), y=dayKey(new Date(Date.now()-864e5)); const live=(k.last===t||k.last===y)?k.n:0;
     document.querySelectorAll('.pill.streak').forEach(el=>{ el.innerHTML='<span class="em">🔥</span> '+(live?'<b>'+live+'</b> '+(live===1?'يوم':'أيام'):'ابدأ سلسلتك'); el.title=live?'سلسلة أيام متتالية. أفضل سلسلة: '+(k.best||live):'ذاكر النهارده وابدأ سلسلة أيام'; });
     const lv=levelOf(s.xp||0); let st=document.getElementById('lvstrip');
-    if(!st){ const h=document.querySelector('header.topbar'); if(h){ st=document.createElement('div'); st.id='lvstrip'; st.className='lvstrip'; h.insertAdjacentElement('afterend',st); } }
-    if(st){ const g=s.goal||50, dx=(s.daily&&s.daily.d===dayKey())?s.daily.xp:0, dp=Math.min(1,dx/g), C=2*Math.PI*11, bp=(location.pathname.indexOf('/lessons/')>-1?'../':'')+'progress.html#badges', nb=Object.keys(s.badges||{}).length;
+    if(!st){ const h=document.querySelector('header.topbar'); if(h){ st=document.createElement('div'); st.id='lvstrip'; st.className='lvstrip'; h.appendChild(st); } }
+    if(st){ const g=s.goal||200, dx=(s.daily&&s.daily.d===dayKey())?s.daily.xp:0, dp=Math.min(1,dx/g), C=2*Math.PI*11, bp=(location.pathname.indexOf('/lessons/')>-1?'../':'')+'progress.html#badges', nb=Object.keys(s.badges||{}).length;
       const ring='<svg class="ring" width="30" height="30" viewBox="0 0 28 28" role="img" aria-label="الهدف اليومي: '+Math.min(dx,g)+' من '+g+' نقطة"><circle cx="14" cy="14" r="11" fill="none" stroke="#e4e0f2" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="'+(dp>=1?'#35a672':'#6a5ad6')+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(C*dp).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 14 14)"/>'+(dp>=1?'<text x="14" y="18.5" text-anchor="middle" font-size="12" fill="#35a672" font-weight="900">✓</text>':'')+'</svg>';
       st.innerHTML='<div class="wrap">'+ring+'<span class="lvn">مستوى '+lv.L+'</span><span class="lvbar" role="progressbar" aria-label="التقدم للمستوى التالي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+lv.pct+'"><i style="width:'+lv.pct+'%"></i></span><span class="lvx">'+(s.xp||0)+' / '+lv.hi+'</span><a class="lvb" href="'+bp+'" aria-label="أوسمتي: '+nb+'">🏅 '+nb+'</a></div>'; } }
   flushToasts(); renderBadges(); a11y();
@@ -416,6 +416,274 @@ var z=null;
 setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy())return;if(!z){z=new Audio(base+'salawat.mp3');z.preload='auto'}z.currentTime=0;var q=z.play();if(q&&q.catch)q.catch(function(){})}catch(e){}},30000);
 }catch(e){}})();
 
+/*hl3*/ (function(){ try{ var a=document.querySelector('.topbar .logo'); if(!a||a.dataset.hl) return; var im=a.querySelector('img'); var src=im?im.getAttribute('src'):''; if(!src){var sc0=[...document.scripts].find(function(x){return /assets\/app\.js/.test(x.src)}); src=(sc0?sc0.src.replace(/app\.js.*$/,''):'assets/')+'icons/lit2-128.png';} a.dataset.hl='1';
+  a.innerHTML='<span class="hl-t hl-l">'+(SITE.wl||"English is")+'</span><img class="hl-i" src="'+(SITE.hi?src.replace(/icons\/[^\/]*$/,'icons/logo-128.png'):src.replace(/icons\/[^\/]*$/,'icons/logo-header.png'))+'" alt="" width="128" height="128"><span class="hl-t hl-r">'+(SITE.wr||"very easy")+'</span>';
+  var l=document.createElement('link'); l.rel='stylesheet'; var sc=[...document.scripts].find(function(x){return /assets\/app\.js/.test(x.src)}); l.href=(sc?sc.src.replace(/app\.js.*$/,''):'assets/')+'header.css?v=hl6'; document.head.appendChild(l); }catch(e){} })();
+/*ui-v4*/
+/* ============================================================
+   آداب الإنجليزية — UI v4 behaviour layer  (2026-11-29)
+   One entry point: loads ui-v4.css last, then does 4 small,
+   reversible DOM fixes. Every block is wrapped in try/catch, so a
+   failure in one never blocks the others or the page.
+   Add with ONE line at the end of the page templates:
+     <script src="assets/ui-v4.js" defer></script>
+   (or append this file's contents to the end of assets/app.js)
+   ============================================================ */
+(function () {
+  'use strict';
+  var V = '4c';
+  function base() {
+    try {
+      var s = [].slice.call(document.scripts).filter(function (x) { return /assets\/ui-v4\.js/.test(x.src) || /assets\/app\.js/.test(x.src); })[0];
+      if (s && s.src) return s.src.replace(/(ui-v4|app)\.js.*$/, '');
+    } catch (e) {}
+    return 'assets/';
+  }
+  var B = base();
+
+  /* 1 ─ load the stylesheet LAST so it beats header.css (injected at runtime) */
+  function loadCSS() {
+    return; /* folded into ui.css */
+    var l = document.createElement('link');
+    l.id = 'ui-v4-css';
+    l.rel = 'stylesheet';
+    l.href = B + 'ui-v4.css?v=' + V;
+    document.head.appendChild(l);
+  }
+
+  /* 2 ─ header logo image is empty on exam.html (src="") → restore it */
+  function fixLogo() {
+    var img = document.querySelector('header.topbar .hl-i');
+    if (img && !img.getAttribute('src')) img.setAttribute('src', B + 'icons/lit2-128.png');
+  }
+
+  /* 4 ─ bidi: keep Latin runs in Arabic headings as one LTR unit,
+         so "الأفعال الشاذة (Irregular Verbs)" stops breaking as
+         "(Irregular" / "Verbs)" and the colon lands correctly. */
+  function esc(t) { return t.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function isolate(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || /^(SCRIPT|STYLE|BDI|TEXTAREA|CODE)$/.test(p.nodeName)) return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('.en,bdi')) return NodeFilter.FILTER_REJECT;
+        return /[A-Za-z]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var t = node.nodeValue, out = '', last = 0, m;
+      var re = /\(([A-Za-z][^()]{0,60})\)|([A-Za-z][A-Za-z0-9'\u2019\-]*(?:[ ,&\/\-]+[A-Za-z0-9'\u2019\-]+)*)/g;
+      while ((m = re.exec(t))) {
+        out += esc(t.slice(last, m.index));
+        if (m[1] !== undefined) out += '<bdi class="nowrap">(' + esc(m[1]) + ')</bdi>';
+        else out += '<bdi>' + esc(m[2]) + '</bdi>';
+        last = m.index + m[0].length;
+      }
+      if (!last) return;
+      out += esc(t.slice(last));
+      var span = document.createElement('span');
+      span.className = 'v4-bi';
+      span.innerHTML = out;
+      node.parentNode.replaceChild(span, node);
+    });
+  }
+  function bidi() {
+    var sel = ['h1', 'h2', '.course-h', '.node-label', '.lesson-head h1', '.card h2', '.plan-card h3', '.lesson-head .tags'];
+    document.querySelectorAll(sel.join(',')).forEach(function (el) {
+      try { isolate(el); } catch (e) {}
+    });
+  }
+
+  /* 5 ─ lesson resources: 9 ragged "حمّل / فتح" boxes → one aligned list.
+         Each download keeps its href and label; its "فتح" button moves
+         to the end of the same row. Nothing is removed or reordered. */
+  function resources() {
+    var head = document.getElementById('lhead');
+    if (!head) return;
+    var kids = [].slice.call(head.children).filter(function (el) {
+      return el.tagName === 'A' && el.classList.contains('pdf-link');
+    });
+    if (kids.length < 3) return;
+    var list = document.createElement('div');
+    list.className = 'res-list';
+    kids.forEach(function (a) {
+      if (a.classList.contains('vw')) return;
+      var row = document.createElement('div');
+      row.className = 'res-row';
+      var lbl = document.createElement('a');
+      lbl.className = 'rl';
+      lbl.href = a.getAttribute('href') || '#';
+      if (a.hasAttribute('download')) lbl.setAttribute('download', '');
+      if (a.getAttribute('target')) lbl.setAttribute('target', a.getAttribute('target'));
+      if (a.getAttribute('rel')) lbl.setAttribute('rel', a.getAttribute('rel'));
+      lbl.innerHTML = a.innerHTML;
+      row.appendChild(lbl);
+      var nxt = a.nextElementSibling;
+      if (nxt && nxt.tagName === 'A' && nxt.classList.contains('vw')) {
+        var vw = document.createElement('a');
+        vw.className = 'vw';
+        vw.href = nxt.getAttribute('href') || '#';
+        if (nxt.getAttribute('target')) vw.setAttribute('target', nxt.getAttribute('target'));
+        if (nxt.getAttribute('rel')) vw.setAttribute('rel', nxt.getAttribute('rel'));
+        vw.textContent = 'فتح';
+        row.appendChild(vw);
+        head.removeChild(nxt);
+      }
+      list.appendChild(row);
+      head.removeChild(a);
+    });
+    var anchor = head.querySelector('.tags');
+    if (anchor && anchor.nextSibling) head.insertBefore(list, anchor.nextSibling);
+    else head.appendChild(list);
+  }
+
+  function boot() {
+    try { loadCSS(); } catch (e) {}
+    try { fixLogo(); } catch (e) {}
+    try { bidi(); } catch (e) {}
+    try { resources(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+/*ui-v4-courserow*/ (function(){ function fix(){ try{ document.querySelectorAll('a.vw').forEach(function(v){ var a=v.previousElementSibling; if(!a||!a.classList.contains('pdf-link')||v.closest('.res-row')||v.closest('#lhead')) return; var row=document.createElement('div'); row.className='res-row'; a.parentNode.insertBefore(row,a); a.classList.add('rl'); a.removeAttribute('style'); v.removeAttribute('style'); row.appendChild(a); row.appendChild(v); }); }catch(e){} }
+  [300,900,2000,4000].forEach(function(t){ setTimeout(fix,t); }); })();
+
+/*calm-sounds*/ (function(){ try{ var P=HTMLMediaElement.prototype, op=P.play, VOL=0.45, FADE=1800;
+ P.play=function(){ var e=this, s=''; try{ s=e.currentSrc||e.src||''; }catch(x){}
+  if(/\/(basmala|salawat|alhamdulillah|welcome-\d)\.mp3/.test(s)){
+   try{ if(e.__cf){clearInterval(e.__cf);} e.volume=0; var t0=Date.now();
+    e.__cf=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/FADE); try{ e.volume=VOL*k*k*(3-2*k); }catch(x){} if(k>=1||e.paused||e.ended){ clearInterval(e.__cf); try{ if(!e.paused&&!e.ended)e.volume=VOL; }catch(x){} } },40);
+   }catch(x){}
+  }
+  return op.apply(this,arguments); };
+ }catch(e){} })();
+
+/*ui-v5*/
+/* ============================================================
+   آداب الإنجليزية — UI v5 behaviour layer (2026-11-29)
+   Adds ui-v5.css after ui-v4.css and flags the quiz view.
+   Load with ONE line after ui-v4.js:
+     <script src="assets/ui-v5.js" defer></script>
+   ============================================================ */
+(function () {
+  'use strict';
+  function base() {
+    try {
+      var s = [].slice.call(document.scripts).filter(function (x) { return /assets\/ui-v[0-9]\.js/.test(x.src) || /assets\/app\.js/.test(x.src); })[0];
+      if (s && s.src) return s.src.replace(/ui-v[0-9]\.js.*$/, '').replace(/app\.js.*$/, '');
+    } catch (e) {}
+    return 'assets/';
+  }
+  var B = base();
+
+  function css() {
+    return; /* folded into ui.css */
+    var l = document.createElement('link');
+    l.id = 'ui-v5-css';
+    l.rel = 'stylesheet';
+    l.href = B + 'ui-v5.css?v=5e';
+    document.head.appendChild(l);
+  }
+
+  /* a quiz is on screen → let the header scroll away so the question
+     gets the whole viewport (the header itself is untouched) */
+  function quizMode() {
+    var on = false;
+    function check() {
+      var now = !!document.querySelector('.pl-card, .pl-q');
+      if (now !== on) { on = now; document.body.classList.toggle('v5-quiz', now); }
+    }
+    check();
+    try {
+      new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  function boot() {
+    try { css(); } catch (e) {}
+    try { quizMode(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+/*ui-v6*/
+/* ============================================================
+   آداب الإنجليزية — UI v6 behaviour (2026-11-29)
+   1. loads ui-v6.css last
+   2. checks splash-mark.png exists (falls back to the old tile)
+   3. keeps the splash short: closes itself after 9s unless tapped
+      (the app's own 45s timer stays as a last resort)
+   Load with one line after ui-v5.js:
+     <script src="assets/ui-v6.js" defer></script>
+   ============================================================ */
+(function () {
+  'use strict';
+  var KEEP_MS = 9000;
+
+  function base() {
+    try {
+      var s = [].slice.call(document.scripts).filter(function (x) { return /assets\/ui-v[0-9]\.js/.test(x.src) || /assets\/app\.js/.test(x.src); })[0];
+      if (s && s.src) return s.src.replace(/ui-v[0-9]\.js.*$/, '').replace(/app\.js.*$/, '');
+    } catch (e) {}
+    return 'assets/';
+  }
+  var B = base();
+
+  function css() {
+    return; /* folded into ui.css */
+    var l = document.createElement('link');
+    l.id = 'ui-v6-css';
+    l.rel = 'stylesheet';
+    l.href = B + 'ui-v6.css?v=6';
+    document.head.appendChild(l);
+  }
+
+  /* app.js builds the splash on load, so wait for it */
+  function onSplash(fn) {
+    var tries = 0;
+    (function look() {
+      var w = document.getElementById('wlc');
+      if (w) { fn(w); return; }
+      if (++tries > 60) return;
+      setTimeout(look, 100);
+    })();
+  }
+
+  function checkMark(w) {
+    var img = new Image();
+    img.onerror = function () { w.classList.add('v6-no-mark'); };
+    img.src = B + 'splash-mark.png?v=6';
+  }
+
+  function keepShort(w) {
+    var t0 = Date.now();
+    (function watch() {
+      if (!document.body.contains(w)) return;
+      if (Date.now() - t0 > KEEP_MS) {
+        var btn = w.querySelector('button');
+        if (btn) btn.click(); else w.click();
+        return;
+      }
+      setTimeout(watch, 400);
+    })();
+  }
+
+  function boot() {
+    try { css(); } catch (e) {}
+    onSplash(function (w) {
+      try { checkMark(w); } catch (e) {}
+      try { keepShort(w); } catch (e) {}
+    });
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
 /*ui-v7*/
 /* ============================================================
    آداب الإنجليزية — UI v7 behaviour (2026-11-29)
@@ -442,7 +710,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   var B = base();
 
   function css() {
-    if (document.getElementById('ui-v7-css')) return;
+    return; /* folded into ui.css */
     var l = document.createElement('link');
     l.id = 'ui-v7-css';
     l.rel = 'stylesheet';
@@ -603,7 +871,6 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   else boot();
 })();
 
-
 /*ui-v9*/
 /* ============================================================
    آداب الإنجليزية — UI v9 behaviour (2026-11-29)
@@ -626,7 +893,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   var B = base();
 
   function css() {
-    if (document.getElementById('ui-v9-css')) return;
+    return; /* folded into ui.css */
     var l = document.createElement('link');
     l.id = 'ui-v9-css';
     l.rel = 'stylesheet';
@@ -760,7 +1027,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v10-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v10.css?v=105';
+    l.href = B + 'ui.css?v=11';
     document.head.appendChild(l);
   }
 
@@ -964,23 +1231,6 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   else start();
 })();
 
-/*ui-v10-gear*/
-(function(){
-  var P='<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>';
-  function fix(){
-    var b=document.getElementById('zbtn');
-    if(!b||b.querySelector('svg.i10'))return;
-    var n=[].slice.call(b.childNodes).filter(function(x){return x.nodeType===3&&/⚙/.test(x.nodeValue)})[0];
-    if(!n)return;
-    n.nodeValue=n.nodeValue.replace(/\s*⚙\uFE0F?/,'');
-    var s=document.createElement('span');s.className='em';
-    s.innerHTML='<svg class="i10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P+'</svg>';
-    b.appendChild(s);
-  }
-  [400,1200,2500].forEach(function(t){setTimeout(fix,t)});
-  addEventListener('DOMContentLoaded',fix);
-})();
-
 /*ui-v11*/
 /* ============================================================
    آداب الإنجليزية — ui-v11 behaviour (2026-11-29)
@@ -1003,17 +1253,12 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
   var B = base();
 
   function css() {
-    if (document.getElementById('ui-v11-css')) return;
+    return; /* folded into ui.css */
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui-v11.css?v=32';
+    l.href = B + 'ui.css?v=11';
     document.head.appendChild(l);
-    var t = document.createElement('link');
-    t.id = 'ui-tefl-port-css';
-    t.rel = 'stylesheet';
-    t.href = B + 'ui-tefl-port.css?v=7';
-    document.head.appendChild(t);
   }
 
   /* the level strip is built by app.js after load; give it the band look
@@ -1044,6 +1289,7 @@ function band(){
       var t=Math.round(rows[0].getBoundingClientRect().top - hb) - 8;
       if(t>40) y=t;
     }
+    if(h.id==='lhead'&&/\/lessons\//.test(location.pathname)){ h.style.setProperty('background-image','none','important'); h.style.setProperty('background-color','#44379c','important'); h.style.setProperty('color','#fff','important'); return; }
     h.style.setProperty('--v11band', y+'px');
     /* the flattening passes wrote inline !important backgrounds; the band has
        to be written inline too or it can never win */
@@ -1152,10 +1398,33 @@ function build(){
   if(!d){ d=document.createElement('details'); d.className='accx'; var s=document.createElement('summary'); s.innerHTML='<span class="em">📎</span> ملحقات الدرس <small>(PDF · خريطة ذهنية · أوفلاين)</small>'; d.appendChild(s);
     d.addEventListener('toggle',function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} }); }
   var moved=0; [].slice.call(h.children).forEach(function(c){
-    if(c===d||c.classList.contains('emoji')||c.tagName==='H1'||c.tagName==='P'||c.classList.contains('tags')||c.classList.contains('h1-en')) return;
+    if(c===d||c.classList.contains('emoji')||c.tagName==='H1'||c.tagName==='P'||c.classList.contains('tags')||c.classList.contains('h1-en')||c.classList.contains('lh-ring')||c.classList.contains('lh-att')||c.classList.contains('lh-mute')) return;
     d.appendChild(c); moved++; });
   if(moved&&!d.parentNode) h.parentNode.insertBefore(d,h.nextSibling); if(d.parentNode&&d.previousElementSibling!==h&&d.closest('#lhead')) h.parentNode.insertBefore(d,h.nextSibling); try{ [].forEach.call(document.querySelectorAll('#lhead .res-list'),function(e){ if(!e.children.length) e.remove(); }); var ns=document.querySelector('.nosound'); if(ns&&d.querySelector('summary')&&!d.querySelector('.atc-soon')){ ns.remove(); var ch=document.createElement('span'); ch.className='atc-n atc-soon'; ch.textContent='الصوت قريبًا'; d.querySelector('summary').appendChild(ch); } }catch(e){} if(d.parentNode){ document.body.classList.add('atc-on'); if(!d.__m){ d.__m=1; var sm=d.querySelector('summary'); if(sm&&!sm.querySelector('.atc-n')){ var n=d.querySelectorAll('a').length; var c=document.createElement('span'); c.className='atc-n'; c.textContent=n+' ملفات'; sm.appendChild(c); } try{ if(localStorage.getItem('atcOpen')==='1') d.open=true; }catch(e){/* storage blocked or full: keep going without saving */} d.addEventListener('toggle',function(){ try{ localStorage.setItem('atcOpen',d.open?'1':'0'); }catch(e){/* storage blocked or full: keep going without saving */} }); } }
 }
 function go(){ build(); var h=document.getElementById('lhead'); if(h&&window.MutationObserver){ new MutationObserver(function(){ build(); }).observe(h,{childList:true}); } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
+;(function(){ function tbh(){ var h=document.querySelector('header.topbar'); if(h) document.documentElement.style.setProperty('--tbh',h.offsetHeight+'px'); } window.addEventListener('load',tbh); window.addEventListener('resize',tbh); setInterval(tbh,1500); })();
+
+;(function(){ if(!/\/lessons\//.test(location.pathname)) return;
+function fixNav(){ var n=document.querySelector('.navrow'); if(!n||n.getAttribute('data-nv3')) return; n.setAttribute('data-nv3','1');
+  var kids=[].slice.call(n.children); var links=kids.filter(function(x){return x.tagName==='A';});
+  var hasPrev=links.some(function(x){return /قبله/.test(x.textContent);}), hasNext=links.some(function(x){return /بعده/.test(x.textContent);});
+  function dis(t,arrow,first){ var s=document.createElement('a'); s.className='btn ghost nv-dis'; s.setAttribute('aria-disabled','true'); s.tabIndex=-1; s.innerHTML=first?'<span class="em">→</span> '+t:t+' <span class="em">←</span>'; return s; }
+  [].forEach.call(n.querySelectorAll(':scope>span:empty'),function(x){ x.remove(); });
+  if(!hasPrev) n.insertBefore(dis('الدرس اللي قبله',null,true),n.firstChild);
+  if(!hasNext) n.appendChild(dis('الدرس اللي بعده',null,false));
+  [].forEach.call(n.querySelectorAll('a.btn'),function(x){ if(!x.textContent.trim()) x.textContent='كل دروس الكورس'; }); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fixNav); else fixNav(); window.addEventListener('load',fixNav); })();
+
+;(function(){ /* safety net: stylesheet missing or stale -> clear caches and reload once */
+function ok(){ try{ return getComputedStyle(document.documentElement).getPropertyValue('--css-ok').trim()==='1'; }catch(e){ return true; } }
+function heal(){ if(ok()) { try{ sessionStorage.removeItem('cssHeal'); }catch(e){/* storage blocked or full: keep going without saving */} return; }
+  try{ if(sessionStorage.getItem('cssHeal')) return; sessionStorage.setItem('cssHeal','1'); }catch(e){ return; }
+  var p=[]; try{ if(navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); }catch(e){}
+  try{ if(window.caches) p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return !/offline/.test(k); }).map(function(k){ return caches.delete(k); })); })); }catch(e){}
+  Promise.all(p).catch(function(){}).then(function(){ location.reload(); }); }
+window.addEventListener('load',function(){ setTimeout(heal,1800); });
 })();

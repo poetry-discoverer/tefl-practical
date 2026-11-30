@@ -36,7 +36,7 @@ const QC=new URLSearchParams(location.search).get('card'); const PEEK=QC!==null&
 const PARTS=(function(){ const n=S.length; if(n<=48) return [[0,n]]; const k=Math.ceil(n/40); const sec=[]; S.forEach((x,i)=>{ if(x.t==='section'&&i>0) sec.push(i); });
   const cuts=[0]; for(let i=1;i<k;i++){ const ideal=Math.round(i*n/k); let best=-1,bd=1e9; sec.forEach(c=>{ if(c-cuts[cuts.length-1]>=12&&n-c>=12&&Math.abs(c-ideal)<bd){ bd=Math.abs(c-ideal); best=c; } }); if(best>0&&best>cuts[cuts.length-1]) cuts.push(best); }
   return cuts.map((c,i)=>[c,i+1<cuts.length?cuts[i+1]:n]); })();
-const NP=PARTS.length; function partOf(i){ for(let k=0;k<NP;k++) if(i<PARTS[k][1]) return k; return NP-1; }
+window.__parts=PARTS; const NP=PARTS.length; function partOf(i){ for(let k=0;k<NP;k++) if(i<PARTS[k][1]) return k; return NP-1; }
 let pend=false;
 try{ const pq=new URLSearchParams(location.search).get('part'); if(NP>1&&pq&&/^\d+$/.test(pq)&&!PEEK&&+pq>=1&&+pq<=NP) idx=PARTS[+pq-1][0]; }catch(e){}
 try{ if(NP>1){ const q0=st(); q0.np=q0.np||{}; if(q0.np[LID]!==NP){ q0.np[LID]=NP; save(q0); } } }catch(e){}
@@ -46,7 +46,7 @@ function partsUI(){ if(NP<2) return; let bar=document.getElementById('plparts');
   try{ if(!PEEK){ const q1=st(); q1.pp=q1.pp||{}; if(q1.pp[LID]!==cp+1){ q1.pp[LID]=cp+1; save(q1); } } }catch(e){}
   bar.innerHTML=h; bar.querySelectorAll('a').forEach(a=>{ a.onclick=e=>{ e.preventDefault(); const k=+a.dataset.p; pend=false; idx=PARTS[k][0]; back=false; render(); scrollTo(0,0); }; });
   const cur=bar.querySelector('[aria-current]'); if(cur&&cur.scrollIntoView) try{ bar.scrollLeft=cur.offsetLeft-bar.clientWidth/2+cur.clientWidth/2; }catch(e){}
-  try{ const u=new URL(location.href); if(u.searchParams.get('part')!==String(cp+1)){ u.searchParams.set('part',cp+1); history.replaceState(null,'',u.pathname+u.search+u.hash); } }catch(e){} }
+  try{ const u=new URL(location.href); if(u.searchParams.get('part')!==String(cp+1)){ u.searchParams.set('part',cp+1); history.replaceState(null,'',u.pathname+u.search+u.hash); } }catch(e){ window.__e=String(e) } }
 function pendCard(){ stopAudio(); const k=partOf(idx), nx=PARTS[k+1]; const pd0=st(); pd0.pd=pd0.pd||{}; pd0.pd[LID]=pd0.pd[LID]||[]; if(pd0.pd[LID].indexOf(k)<0) pd0.pd[LID].push(k); if(!PEEK) pd0.steps[LID]=nx[0]; save(pd0);
   let h='<div class="pl-top"><div class="pl-bar"><i style="width:100%"></i></div><div class="pl-count" dir="ltr">'+(PARTS[k][1]-PARTS[k][0])+' / '+(PARTS[k][1]-PARTS[k][0])+'</div></div><div class="pl-card pl-end" id="plc"><div class="big">🎉</div><h2>خلصت الجزء '+(k+1)+' من '+NP+'</h2><div class="pl-sec-sub">الجزء الجاي فيه '+(nx[1]-nx[0])+' كارت</div><button class="pl-next" id="plnp">ابدأ الجزء '+(k+2)+'</button><a class="pl-btn2" id="plbk" href="'+((document.querySelector('a[href*="track-"]')||{}).getAttribute?document.querySelector('a[href*="track-"]').getAttribute('href'):'../index.html')+'" style="display:block;text-align:center">رجوع للكورس</a></div>';
   root.innerHTML=h; document.getElementById('plnp').onclick=()=>{ unlocked=true; sfx('jump'); pend=false; idx=nx[0]; render(); scrollTo(0,0); }; partsUI(); refreshHeader(); }
@@ -56,8 +56,12 @@ function burst(el){ if(RM||!el) return; const r=el.getBoundingClientRect(); cons
 function xp(n,label){ const s=st(); s.xp+=n; gained+=n; sv(s); sfx('xp'); const d=document.createElement('div'); d.className='pl-xp'; d.textContent='+'+n+(label?' '+label:''); document.body.appendChild(d); setTimeout(()=>d.remove(),1150); }
 function once(k,n,label){ const s=st(); if(s.sx[k]) return; s.sx[k]=1; sv(s); xp(n,label); }
 // ---- sound: shared <audio> element (unlocked by the first tap) + WebAudio sfx
-const A=new Audio(); A.preload='auto'; const PRE={};
+const A=new Audio(); A.preload='none'; const PRE={};
 let unlocked=false, speed=1;
+let listen=false, listenI=-1; // listen mode: learn cards play one after another, no questions
+function listenFind(from){ for(let j=from;j<S.length;j++){ if(S[j].t==='learn') return j; } return -1; }
+function listenAdv(){ if(!listen||idx!==listenI) return; const i=listenI; setTimeout(()=>{ if(listen&&idx===i) listenNext(); },500); }
+function listenNext(){ const j=listenFind(idx+1); if(j<0){ listen=false; idx=S.length-1; } else idx=j; render(); const sc=()=>{ try{ const t=document.getElementById('plc'); if(t) window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90)}); }catch(e){} }; sc(); requestAnimationFrame(sc); setTimeout(sc,150); }
 function soundOn(){ return st().mute!==true; }
 function stopAudio(){ A.onplay=A.onplaying=A.onwaiting=A.onpause=A.onended=A.ontimeupdate=A.onerror=null; stopWA(); try{A.pause()}catch(e){} document.querySelectorAll('.pl-card.playing').forEach(c=>c.classList.remove('playing')); }
 let ctx=null;
@@ -75,22 +79,23 @@ const SFX={
   done(){ const seq=[[523,0],[659,0.12],[784,0.24],[1047,0.36]]; seq.forEach(([f,t])=>bell(f,t,0.28,0.2)); [523,659,784,1047].forEach(f=>bell(f,0.6,0.9,0.14)); bell(1568,0.75,1.0,0.14); bell(2093,0.9,1.0,0.1); },
   xp(){ tone(1175,0,0.05,'square',0.05); tone(1568,0.05,0.09,'square',0.05); }
 };
-function sfx(n,a){ if(!soundOn()||st().nosfx===true) return; try{ if(window.CHIP&&CHIP[n]) CHIP[n](a); else SFX[n](a) }catch(e){} }
+function sfx(n,a){ if(!soundOn()||st().nosfx===true) return; try{ if(window.CHIP&&CHIP[n]) CHIP[n](a); else SFX[n](a) }catch(e){ window.__e=String(e) } }
 try{ if(window.CHIP) CHIP.voice=function(){ return !A.paused } }catch(e){}
 const blobs={}, bufs={};
 function rawUrl(id){ return M.audio[id]; }
 function toBytes(u){ const m=u.match(/^data:([^;,]+)?(;base64)?,(.*)$/s); const bin=atob(m[3]); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return {a,mime:m[1]||'audio/mpeg'}; }
 function clipUrl(id){ const v=rawUrl(id);
   if(/^data:/.test(v)){ if(!blobs[id]){ try{ const r=toBytes(v); blobs[id]=URL.createObjectURL(new Blob([r.a],{type:r.mime})); }catch(e){ blobs[id]=v; } } return blobs[id]; }
-  return '../audio/'+v; }
+  return /^\//.test(v)?v:'../audio/'+v; }
 function hasClip(id){ return id && M.audio && M.audio[id]; }
 let cur=null; // WebAudio fallback source
 function stopWA(){ if(cur){ try{cur.stop()}catch(e){} cur=null; } }
+function softHint(card){ try{ if(!card||localStorage.getItem('plhint1')) return; localStorage.setItem('plhint1','1'); const h=document.createElement('div'); h.className='pl-tap'; h.textContent='🎧 اضغط ▶ مرة واحدة والصوت هيشتغل لوحده بعدها'; h.style.transition='opacity .6s'; card.insertBefore(h,card.firstChild); setTimeout(()=>{ h.style.opacity='0'; setTimeout(()=>h.remove(),700); },6000); }catch(e){ window.__e=String(e) } }
 function showErr(card,msg){ if(!card) return; card.classList.remove('playing'); let e=card.querySelector('.pl-err'); if(!e){ e=document.createElement('div'); e.className='pl-err'; const ab=card.querySelector('.pl-audio'); (ab&&ab.parentNode)?ab.parentNode.insertBefore(e,ab.nextSibling):card.insertBefore(e,card.firstChild); } e.innerHTML=msg; }
 function clearErr(card){ const e=card&&card.querySelector('.pl-err'); if(e) e.remove(); }
 function playWA(id,card){ // fallback: decode with WebAudio
   const c=ac(); if(!c) { showErr(card,'🔇 المتصفح ده مش بيشغّل الصوت. جرّب تفتح الملف في Chrome.'); return; }
-  const go=buf=>{ stopWA(); const src=c.createBufferSource(); src.buffer=buf; src.playbackRate.value=speed; src.connect(c.destination); src.onended=()=>{ if(card) card.classList.remove('playing'); }; src.start(0); cur=src; if(card) card.classList.add('playing'); clearErr(card); };
+  const go=buf=>{ stopWA(); const src=c.createBufferSource(); src.buffer=buf; src.playbackRate.value=speed; src.connect(c.destination); src.onended=()=>{ if(card) card.classList.remove('playing'); listenAdv(); }; src.start(0); cur=src; if(card) card.classList.add('playing'); clearErr(card); };
   if(bufs[id]) return go(bufs[id]);
   try{ const r=/^data:/.test(rawUrl(id))?toBytes(rawUrl(id)).a.buffer:null;
     const dec=r?Promise.resolve(r):fetch(clipUrl(id)).then(x=>x.arrayBuffer());
@@ -107,12 +112,12 @@ function playClip(id,card){
   A.onwaiting=()=>{ if(card) card.classList.add('loading'); if(btn) btn.textContent='⏳'; };
   A.onplaying=()=>{ if(card){ card.classList.remove('loading'); card.classList.add('playing'); } if(btn) btn.textContent='⏸'; uiTime(card); };
   A.onpause=()=>{ if(card){ card.classList.remove('playing'); card.classList.remove('loading'); } if(btn) btn.textContent='▶'; };
-  A.onended=()=>{ if(card) card.classList.remove('playing'); if(btn) btn.textContent='▶'; };
+  A.onended=()=>{ if(card) card.classList.remove('playing'); if(btn) btn.textContent='▶'; listenAdv(); };
   A.ontimeupdate=()=>{ uiTime(card); autoTab(card); }; A.onloadedmetadata=()=>uiTime(card); A.ondurationchange=()=>uiTime(card);
   A.onerror=()=>{ if(failed) return; failed=true; playWA(id,card); };
   const pr=A.play();
   if(pr&&pr.catch) pr.catch(er=>{
-    if(er&&er.name==='NotAllowedError'){ showErr(card,'🎧 اضغط ▶ عشان الصوت يشتغل (المتصفح بيمنع التشغيل التلقائي قبل أول ضغطة).'); const bb=card&&card.querySelector('.pl-play'); if(bb) bb.classList.add('pulse'); unlocked=false; }
+    if(er&&er.name==='NotAllowedError'){ softHint(card); const bb=card&&card.querySelector('.pl-play'); if(bb) bb.classList.add('pulse'); unlocked=false; }
     else if(!failed){ failed=true; playWA(id,card); }
   });
 }
@@ -147,7 +152,7 @@ function autoTab(card){ try{ if(!card||card._man||!card._apply||!LM||A._id!==car
 function langSeek(card,l){ try{ const id=card._aid; const e=LM&&LM[id]; if(!e) return; if(e[1]==null) return; const t=(l===e[0])?0:e[1]; unlocked=true; seekTo(card,id,t); }catch(x){} }
 function wireAudio(card,id){
   const b=card.querySelector('.pl-play'); if(!b) return; const card0=card; card._aid=id;
-  try{ const pd=PRE[id]||(PRE[id]=new Audio()); pd.__nc=1; pd.preload='auto'; if(!pd.src) pd.src=clipUrl(id); const mf=()=>{ if(isFinite(pd.duration)&&pd.duration>0){ card._dur=pd.duration; uiTime(card); } }; if(pd.readyState>=1) mf(); pd.addEventListener('loadedmetadata',mf); void 0; pd.__x=()=>{ if(isFinite(pd.duration)){ card._dur=pd.duration; uiTime(card); } }; }catch(e){}
+  /* no preload: clips load only after the first press */
   card.querySelectorAll('.pl-skip').forEach(k=>{ k.onclick=()=>{ unlocked=true; const base=(A._id===id)?A.currentTime:0; seekTo(card,id,base+(+k.dataset.d)); }; });
   const arb=card.querySelector('.pl-ar'); const tg=arTarget(card);
   if(arb){ if(!tg) arb.style.display='none'; else arb.onclick=()=>{ const tb=card.querySelector('.pl-tab[data-l="ar"]'); if(tb) tb.click(); const tx=card.querySelector('.pl-tabs')||tg; tx.scrollIntoView({behavior:'smooth',block:'center'}); tg.classList.add('pl-flash'); setTimeout(()=>tg.classList.remove('pl-flash'),1600); }; }
@@ -158,8 +163,7 @@ function wireAudio(card,id){
     tr.onkeydown=ev=>{ if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ const base=(A._id===id)?A.currentTime:0; seekTo(card,id,base+(ev.key==='ArrowRight'?5:-5)); ev.preventDefault(); } }; }
   card.querySelectorAll('.pl-spd').forEach(sp=>{ sp.onclick=()=>{ speed=+sp.dataset.s; A.playbackRate=speed; card.querySelectorAll('.pl-spd').forEach(x=>x.classList.toggle('on',+x.dataset.s===speed)); }; });
   b.onclick=()=>{ unlocked=true; ac(); if((!A.paused&&!A.ended&&A._id===id)||cur){ stopWA(); A.pause(); if(card0) card0.classList.remove('playing'); b.textContent='▶'; } else { const s0=st(); if(s0.mute){ s0.mute=false; save(s0); } playClip(id,card); } };
-  // preload next clips (warm the cache)
-  let n=0; for(let j=idx+1;j<S.length&&n<2;j++){ if(hasClip(S[j].a)){ if(!/^data:/.test(M.audio[S[j].a])){ const q=S[j].a; if(!PRE[q]){ const p=new Audio(); p.preload='auto'; p.src=clipUrl(q); PRE[q]=p; } } else clipUrl(S[j].a); n++; } }
+
 }
 function esc(t){ return t; }
 
@@ -197,13 +201,12 @@ function wireBar(){ const bar=document.querySelector('.pl-top .pl-bar'), cnt=doc
     idx=k; back=false; render();
     try{ const r=window.__ans[idx]; if(r&&(S[idx].t==='mc'||S[idx].t==='tf')){ const c=document.getElementById('plc'); [].forEach.call(c.querySelectorAll('.pl-opt'),(x,i)=>{ if(r.o[i]){ x.className=r.o[i]; } x.disabled=true; }); const fb=document.getElementById('plfb'); if(fb){ fb.innerHTML=r.f; const g=document.getElementById('plgo'); if(g) g.onclick=()=>go(idx+1); } } }catch(e){}
     window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y)); };
-  p.onclick=ev=>{ ev.preventDefault(); go(idx-1); }; n.onclick=ev=>{ ev.preventDefault(); go(idx+1); };
-  try{ const top=document.querySelector('.pl-top'); document.querySelectorAll('.pl-rail2').forEach(e=>e.remove()); if(top){ const rw=document.createElement('div'); rw.className='pl-rail2'; rw.innerHTML='<button type="button" class="pr-r">\u21ba \u0645\u0646 \u0627\u0644\u0623\u0648\u0644</button><div class="pr-d"></div>'; const dd=rw.querySelector('.pr-d'); let hh=''; for(let k=_R[0];k<_R[1];k++){ hh+='<i class="'+(k<idx?'d':(k===idx?'c':''))+'" data-k="'+k+'"></i>'; } dd.innerHTML=hh; top.insertAdjacentElement('afterend',rw); { const nn=document.createElement('span'); nn.className='pr-n'; nn.textContent=(IL+1)+' / '+NL; nn.setAttribute('dir','ltr'); rw.insertBefore(nn,rw.querySelector('.pr-d')); const mu=document.getElementById('plmute'); if(mu){ mu.classList.add('pr-m'); rw.appendChild(mu); } } dd.onclick=e=>{ const t=e.target.closest&&e.target.closest('i'); if(!t) return; unlocked=true; go(+t.getAttribute('data-k')); }; rw.querySelector('.pr-r').onclick=()=>{ if(!confirm('\u062a\u0628\u062f\u0623 \u0627\u0644\u062f\u0631\u0633 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644\u061f')) return; unlocked=true; sfx('click'); idx=0; gained=0; missed=[]; reviewed=false; PERM={}; render(); scrollTo(0,0); }; const ce=dd.querySelector('i.c'); if(ce){ try{ dd.scrollLeft=ce.offsetLeft-dd.clientWidth/2; }catch(e){} } } }catch(e){}
+  p.onclick=ev=>{ ev.preventDefault(); go(idx-1); }; n.onclick=ev=>{ ev.preventDefault(); go(idx+1); }; window.__plgo=go;
 }
 function lcAward(){ const cur=S[idx]; if(PEEK||!cur||cur.t!=='learn') return; const q=st(); q.sx=q.sx||{}; const k=LID+':lc:'+idx; if(q.sx[k]) return; q.sx[k]=1; const n=(q.sx[LID+':lcn']||0)+1; q.sx[LID+':lcn']=n; save(q); if(n%4===0) xp(10,'📖'); }
 window.__ans=window.__ans||{};
-function snapAns(){ try{ const c=document.getElementById('plc'); if(c&&S[idx]&&(S[idx].t==='mc'||S[idx].t==='tf')&&c.querySelector('.pl-opt.right,.pl-opt.wrong')){ window.__ans[idx]={o:[].map.call(c.querySelectorAll('.pl-opt'),x=>x.className),f:(document.getElementById('plfb')||{}).innerHTML||''}; } }catch(e){} }
-function restoreAns(){ try{ const r=window.__ans[idx]; if(r&&(S[idx].t==='mc'||S[idx].t==='tf')){ const c=document.getElementById('plc'); [].forEach.call(c.querySelectorAll('.pl-opt'),(x,i)=>{ if(r.o[i]){ x.className=r.o[i]; } x.disabled=true; }); const fb=document.getElementById('plfb'); if(fb){ fb.innerHTML=r.f; const g=document.getElementById('plgo'); if(g) g.onclick=()=>{ go(1); }; } } }catch(e){} }
+function snapAns(){ try{ const c=document.getElementById('plc'); if(c&&S[idx]&&(S[idx].t==='mc'||S[idx].t==='tf')&&c.querySelector('.pl-opt.right,.pl-opt.wrong')){ window.__ans[idx]={o:[].map.call(c.querySelectorAll('.pl-opt'),x=>x.className),f:(document.getElementById('plfb')||{}).innerHTML||''}; } }catch(e){ window.__e=String(e) } }
+function restoreAns(){ try{ const r=window.__ans[idx]; if(r&&(S[idx].t==='mc'||S[idx].t==='tf')){ const c=document.getElementById('plc'); [].forEach.call(c.querySelectorAll('.pl-opt'),(x,i)=>{ if(r.o[i]){ x.className=r.o[i]; } x.disabled=true; }); const fb=document.getElementById('plfb'); if(fb){ fb.innerHTML=r.f; const g=document.getElementById('plgo'); if(g) g.onclick=()=>{ go(1); }; } } }catch(e){ window.__e=String(e) } }
 if(!window.__ansWired){ window.__ansWired=1; document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.pl-opt')) setTimeout(snapAns,30); },true); }
 let PERM={};
 function permOf(s){ if(s.t!=='mc'||!s.opts||s.opts.length<2) return null; const k=S.indexOf(s); if(!PERM[k]){ const a=s.opts.map((_,i)=>i); for(let t=0;t<5;t++){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } if(a[s.ans]!==s.ans||t>3) break; } PERM[k]=a; } return PERM[k]; }
@@ -213,12 +216,26 @@ function hoistNav(){ const gh=document.getElementById('plghost'); const real=doc
   const cur=S[idx]; if(!cur||cur.t==='end'||!document.getElementById('plc')){ if(gh) gh.remove(); return; }
   if(gh){ const cb=document.querySelector('#plc #plfb button'); const gn=gh.querySelector('.pl-next'); if(gn){ gn.disabled=!cb; gn.style.opacity=cb?'1':'.45'; gn.style.pointerEvents=cb?'auto':'none'; } return; }
   const g=document.createElement('div'); g.className='pl-nav'; g.id='plghost';
-  g.innerHTML=(idx>0?'<button class="pl-back" aria-label="\u0631\u062c\u0648\u0639">\u2192 \u0627\u0644\u0633\u0627\u0628\u0642</button>':'')+'<button class="pl-next" disabled style="opacity:.45">\u0627\u0644\u062a\u0627\u0644\u064a</button>';
+  g.innerHTML=(idx>0?'<button class="pl-back" aria-label="رجوع">→ السابق</button>':'')+'<button class="pl-next" disabled style="opacity:.45">التالي</button>';
   const b=g.querySelector('.pl-back'); if(b) b.onclick=()=>{ unlocked=true; sfx('click'); if(idx>0){ idx--; back=true; render(); scrollTo(0,0);} };
   const gx=g.querySelector('.pl-next'); gx.onclick=()=>{ const cb=document.querySelector('#plc #plfb button'); if(cb) cb.click(); };
   document.body.appendChild(g); }
 if(!window.__navObs){ window.__navObs=1; const go=()=>{ try{ if(document.getElementById('plc')) hoistNav(); }catch(e){} }; new MutationObserver(()=>{ clearTimeout(window.__navT); window.__navT=setTimeout(go,30); }).observe(document.body,{childList:true,subtree:true}); }
-function render(){ try{ document.querySelectorAll('body>.pl-nav').forEach(e=>e.remove()); }catch(e){} if(pend){ pendCard(); try{ hoistNav(); }catch(e){} return; } render0(); try{ hoistNav(); }catch(e){} try{ partsUI(); }catch(e){} try{ lcAward(); }catch(e){} try{ addRev(); }catch(e){} try{ wireBar(); }catch(e){} restoreAns(); }
+function bandUI(){ try{ const h=document.getElementById('lhead'); if(!h) return; let ring=h.querySelector('.lh-ring'); if(!ring){ ring=document.createElement('div'); ring.className='lh-ring'; ring.innerHTML='<i></i><b></b>'; h.appendChild(ring); }
+  document.querySelectorAll('.pl-stepper').forEach(e=>e.style.setProperty('display','none','important'));
+  { const m=document.getElementById('plmute'); if(m&&!h.contains(m)){ h.querySelectorAll('.pl-mute').forEach(x=>x.remove()); m.classList.add('lh-mute'); const at=h.querySelector('.lh-att'); h.insertBefore(m,at||null); } }
+  document.querySelectorAll('.pl-nav .pl-back').forEach(e=>{ if(e.textContent.trim()==='\u2192'){ e.textContent='\u2192 \u0627\u0644\u0633\u0627\u0628\u0642'; } });
+  try{ hoistNav(); }catch(e){}
+  try{ const hd=document.getElementById('lhead'); if(hd&&S.some(x=>x.t==='learn'&&hasClip(x.a))){ let lb=document.getElementById('lhlisten'); if(!lb){ lb=document.createElement('button'); lb.id='lhlisten'; lb.type='button'; hd.insertAdjacentElement('afterend',lb); lb.onclick=()=>{ if(listen){ listen=false; stopAudio(); render(); return; } listen=true; unlocked=true; ac(); const s0=st(); if(s0.mute){ s0.mute=false; save(s0); } render(); }; } lb.className=listen?'on':''; lb.innerHTML=listen?'<span>\u23f9</span> \u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u062a\u0648\u0627\u0635\u0644':'<span>\u25b6</span> \u0634\u063a\u0651\u0644 \u0627\u0644\u062f\u0631\u0633 \u0643\u0644\u0647 \u0645\u0646 \u063a\u064a\u0631 \u0623\u0633\u0626\u0644\u0629'; } }catch(e){}
+  let rl=document.getElementById('plrail'); if(!rl){ rl=document.createElement('div'); rl.id='plrail'; rl.className='pl-rail'; rl.setAttribute('aria-hidden','true'); h.insertAdjacentElement('afterend',rl); }
+  { const N=S.length; if(rl.children.length!==N){ rl.innerHTML=new Array(N+1).join('<i></i>'); } const cur=Math.min(N-1,Math.floor(idx/S.length*N)); [].forEach.call(rl.children,(e,k)=>{ e.className=k<cur?'d':(k===cur?'c':''); }); const ce=rl.children[cur]; if(ce&&ce.scrollIntoView){ try{ rl.scrollLeft=ce.offsetLeft-rl.clientWidth/2+ce.clientWidth/2; }catch(e){} } }
+  try{ rl.removeAttribute('aria-hidden'); if(!rl.__wired){ rl.__wired=1; rl.onclick=e=>{ const t=e.target.closest&&e.target.closest('i'); if(!t||t.parentNode!==rl) return; const k=[].indexOf.call(rl.children,t); if(k>=0&&window.__plgo){ unlocked=true; window.__plgo(k); } }; }
+    let mt=document.getElementById('plmeta'); if(!mt){ mt=document.createElement('div'); mt.id='plmeta'; mt.innerHTML='<span class="pm-n"></span><button type="button" class="pm-r">\u21ba \u0645\u0646 \u0627\u0644\u0623\u0648\u0644</button>'; rl.insertAdjacentElement('afterend',mt); mt.querySelector('.pm-r').onclick=()=>{ if(!confirm('\u062a\u0628\u062f\u0623 \u0627\u0644\u062f\u0631\u0633 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644\u061f')) return; unlocked=true; sfx('click'); idx=0; gained=0; missed=[]; reviewed=false; PERM={}; render(); scrollTo(0,0); }; }
+    const _R2=PARTS[partOf(idx)]; mt.querySelector('.pm-n').textContent='\u0643\u0627\u0631\u062a '+(idx-_R2[0]+1)+' \u0645\u0646 '+(_R2[1]-_R2[0]); }catch(e){}
+  const pr=Math.round((idx+1)/S.length*100); ring.style.setProperty('--p',pr+'%'); ring.querySelector('b').textContent=pr+'%';
+  const d=document.querySelector('details.accx'); let ch=h.querySelector('.lh-att');
+  if(!ch){ if(!d){ if(!window.__bt){ window.__bt=1; setTimeout(()=>{ window.__bt=0; try{ bandUI(); }catch(e){} },700); } return; } ch=document.createElement('button'); ch.type='button'; ch.className='lh-att'; ch.innerHTML='📎'; ch.setAttribute('aria-label','ملحقات الدرس'); ch.title='ملحقات الدرس'; h.appendChild(ch); d.open=true; ch.onclick=(ev)=>{ ev.stopPropagation(); const dd=document.querySelector('details.accx'); dd.open=true; dd.style.top=(h.getBoundingClientRect().bottom+8)+'px'; dd.classList.toggle('sheet'); ch.setAttribute('aria-expanded',dd.classList.contains('sheet')?'true':'false'); }; document.addEventListener('click',e=>{ const dd=document.querySelector('details.accx'); if(dd&&dd.classList.contains('sheet')&&!dd.contains(e.target)&&!ch.contains(e.target)) dd.classList.remove('sheet'); }); } }catch(e){ window.__e=String(e) } }
+function render(){ try{ document.querySelectorAll('body>.pl-nav').forEach(e=>e.remove()); }catch(e){} if(pend){ pendCard(); try{ bandUI(); }catch(e){ window.__e2=String(e) } return; } render0(); try{ bandUI(); }catch(e){ window.__e=String(e) } try{ partsUI(); }catch(e){} try{ lcAward(); }catch(e){} try{ addRev(); }catch(e){} try{ wireBar(); }catch(e){} try{ document.querySelectorAll('.pl-stepper').forEach(e=>e.style.setProperty('display','none','important')); }catch(e){} restoreAns(); }
 function addRev(){ const cur=S[idx]; if(cur&&cur.t==='learn'){ return; } if(false){ const r=document.createElement('button'); r.className='pl-btn2'; r.type='button'; r.id='plrestart'; r.style.cssText='margin:10px auto 0;display:block'; r.textContent='🔁 أعيد الدرس من الأول'; r.onclick=()=>{ idx=0; back=false; render(); window.scrollTo(0,0); }; document.getElementById('plc').appendChild(r); return; } if(!cur||['mc','tf','recall','write'].indexOf(cur.t)<0||!document.getElementById('plc')) return;
   const b=document.createElement('button'); b.className='pl-btn2'; b.id='plrev'; b.type='button'; b.style.cssText='margin:10px auto 0;display:block'; b.textContent='📖 ارجع لنص الدرس';
   const host=document.getElementById('plc'); host.appendChild(b);
@@ -228,6 +245,9 @@ function addRev(){ const cur=S[idx]; if(cur&&cur.t==='learn'){ return; } if(fals
     document.body.appendChild(o); const close=()=>{ o.remove(); }; document.getElementById('plrevx').onclick=close; o.addEventListener('click',e=>{ if(e.target===o) close(); }); }; }
 function render0(){
   stopAudio();
+  if(listen&&S[idx].t!=='learn'&&S[idx].t!=='end'){ const j=listenFind(idx); if(j>=0) idx=j; else { listen=false; idx=S.length-1; } }
+  if(S[idx].t==='end') listen=false;
+  listenI=idx;
   if(S[idx].t==='end'&&missed.length&&!reviewed){ review(); return; }
   const s=S[idx]; const _pr=PARTS[partOf(idx)]; const pct=Math.round((idx-_pr[0])/Math.max(1,(_pr[1]-_pr[0]-1))*100);
   const st0=st(); if(!PEEK) st0.steps[LID]=idx; if(!PEEK) st0.last={id:LID,t:Date.now(),title:(document.querySelector('#lhead h1')||{}).textContent||LID}; save(st0);
@@ -239,16 +259,16 @@ function render0(){
     h+='<div class="big">'+(((document.querySelector('.lesson-head .emoji .em')||{}).textContent||'').trim()||'📄')+'</div><div class="pl-sec-kick">'+(_r?'تمرين قصير':(_q?'اختبار سريع':'بداية جزء جديد'))+'</div><h2>'+_t+'</h2><p class="pl-sec-sub">'+(_r?'اقفل الصفحة وفكّر: إيه أهم فكرة في الجزء اللي فات؟ اكتبها في دماغك في سطر واحد، وبعدها شوف الإجابة.':(_q?'كام سؤال سريع يتأكدوا إنك فهمت. خد وقتك.':'الجزء ده بيشرح «'+_p+'» على كروت قصيرة. امشي كارت كارت، وفي الآخر سؤال بيتأكد إنك فهمت.'))+'</p>'+nxt.replace('>التالي<','>'+(_r?'شوف الإجابة':(_q?'يلا نختبر':'يلا نبدأ'))+'<'); }
   else if(s.t==='mc'||s.t==='tf'){
     h+='<div class="pl-q">'+s.q+'</div>';
-    const P0=permOf(s); const opts=s.t==='tf'?['صح ✅','غلط ❌']:(P0?P0.map(i=>s.opts[i]):s.opts);
+    const P0=permOf(s); const opts=s.t==='tf'?(s.tfo||['صح ✅','غلط ❌']):(P0?P0.map(i=>s.opts[i]):s.opts);
     opts.forEach((o,k)=>{ h+='<button class="pl-opt" data-k="'+k+'">'+o+'</button>'; });
     h+='<div id="plfb"></div>';
   }
-  else if(s.t==='recall'){ h+='<div class="pl-q">'+s.q+'</div><div class="pl-hint" style="color:#666;margin-bottom:10px">فكّر في إجابتك الأول، وبعدين اضغط.</div><button class="pl-next" id="plshow" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">اعرض الإجابة النموذجية</button><div id="plfb"></div>'; }
+  else if(s.t==='recall'){ h+='<div class="pl-q">'+s.q+'</div><div class="pl-hint" style="color:#666;margin-bottom:10px">اكتب إجابتك بإيدك الأول، وبعدين اضغط.</div><textarea class="pl-write" id="plrw" placeholder="اكتب إجابتك هنا… بتتحفظ عندك"></textarea><button class="pl-next" id="plshow" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">اعرض الإجابة النموذجية</button><div id="plfb"></div>'; }
   else if(s.t==='write'){ h+='<div class="pl-q">'+s.q+'</div>'+(s.a?'<div id="plmodel"></div>':'')+'<textarea class="pl-write" id="plw" placeholder="اكتب إجابتك هنا، أو اتكلم بالميكروفون… بتتحفظ عندك"></textarea>'+MICBAR+(s.a?'<button class="pl-next" id="plsub" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">سلّم إجابتي وقارنها</button><button class="pl-btn2" id="plshowm" style="margin-top:8px">اعرض الإجابة النموذجية</button>':'')+'<div class="pl-nav"'+(s.a?' style="display:none" id="plnavw"':'')+'>'+(idx>0?'<button class="pl-back" aria-label="رجوع">→</button>':'')+'<button class="pl-next" id="plnext">التالي</button></div>'; }
   else if(s.t==='end'){
     const pdf=M.pdf&&M.pdf[LID];
     h+='<div class="big">🏆</div><h2>برافو! خلصت الدرس</h2><div class="xps">⭐ كسبت '+gained+' نقطة في الدرس ده</div>';
-    h+=pdf?'<a class="pl-btn2" href="../pdf/'+pdf+'" target="_blank" rel="noopener">📄 حمّل PDF الدرس كامل بالتمارين</a>':'<div class="pl-btn2 off">📄 PDF الدرس كامل بالتمارين — قريبًا</div>';
+    h+=pdf?'<a class="pl-btn2" href="/poetry-journey-pdf/pdf/'+pdf+'" target="_blank" rel="noopener">📄 حمّل PDF الدرس كامل بالتمارين</a>':'<div class="pl-btn2 off">📄 PDF الدرس كامل بالتمارين — قريبًا</div>';
     if(s.teaser) h+='<div class="pl-text" style="font-size:20px;line-height:1.9;margin:8px 0">'+s.teaser+'</div>';
     h+='<button class="pl-next" id="plfin">أنهي الدرس ✅</button><button class="pl-btn2" id="plrest">↺ ابدأ الدرس من الأول</button>';
     if(s.extra) h+='<div class="pl-src">'+s.extra+'</div>';
@@ -259,6 +279,8 @@ function render0(){
   document.getElementById('plmute').onclick=()=>{ const q=st(); q.mute=soundOn(); save(q); if(q.mute) stopAudio(); else { ac(); sfx('click'); } document.getElementById('plmute').textContent=soundOn()?'🔊':'🔇'; };
   if(s.t==='section'&&!back&&idx>0) sfx('power');
   if(s.t==='learn'&&unlocked) playClip(s.a,card);
+  if(s.t==='learn'&&listen&&!hasClip(s.a)){ const i0=idx; setTimeout(()=>{ if(listen&&idx===i0) listenNext(); },3500); }
+  if((s.t==='learn'||s.t==='section')&&(idx===0||s.t==='section')&&S.some(x=>x.t==='learn'&&hasClip(x.a))){ const lb=document.createElement('button'); lb.className='pl-listen'; lb.textContent=listen?'⏹ إيقاف وضع الاستماع':'🎧 استمع للدرس كله من غير أسئلة'; lb.onclick=()=>{ if(listen){ listen=false; stopAudio(); lb.textContent='🎧 استمع للدرس كله من غير أسئلة'; return; } listen=true; unlocked=true; ac(); const s0=st(); if(s0.mute){ s0.mute=false; save(s0); } render(); }; card.insertBefore(lb,card.firstChild); }
   if(s.t==='learn'&&!unlocked&&hasClip(s.a)){ const bb=card.querySelector('.pl-play'); if(bb) bb.classList.add('pulse'); const hint=document.createElement('div'); hint.className='pl-tap'; hint.textContent='🎧 اضغط ▶ مرة واحدة وبعدها الصوت هيشتغل لوحده'; card.insertBefore(hint,card.firstChild); }
   const bk=card.querySelector('.pl-back'); if(bk) bk.onclick=()=>{ unlocked=true; sfx('click'); if(idx>0){ idx--; back=true; render(); scrollTo(0,0);} };
   const nb=document.getElementById('plnext');
@@ -286,15 +308,17 @@ function render0(){
     });
   }
   if(s.t==='recall'){
-    document.getElementById('plshow').onclick=()=>{ unlocked=true; ac(); sfx('click');
+    const rw=document.getElementById('plrw'),rk=LID+':r'+idx; { const q0=st(); q0.answers=q0.answers||{}; if(q0.answers[rk]) rw.value=q0.answers[rk]; }
+    document.getElementById('plshow').onclick=()=>{ unlocked=true; ac(); sfx('click'); const qq=st(); qq.answers=qq.answers||{}; if(rw.value.trim()){ qq.answers[rk]=rw.value; save(qq); } rw.readOnly=true;
       document.getElementById('plshow').remove();
-      document.getElementById('plfb').innerHTML='<div class="pl-fb info"><div style="font-size:17px;font-weight:600">الإجابة:</div>'+s.a+'<button class="pl-next" id="plknew">عرفتها ✅</button><button class="pl-btn2" id="plreview" style="margin-top:8px">هراجعها 🔁</button></div>';
+      document.getElementById('plfb').innerHTML='<div class="pl-fb info"><div style="font-size:17px;font-weight:600">الإجابة:</div>'+s.a+'<button class="pl-next" id="plknew">كتبتها وعرفتها ✅</button><button class="pl-btn2" id="plreview" style="margin-top:8px">ماكتبتهاش، هراجعها 🔁</button></div>';
       document.getElementById('plknew').onclick=()=>{ sfx('right'); once(LID+':'+idx,5); go(1); };
       document.getElementById('plreview').onclick=()=>{ once(LID+':'+idx,1); go(1); };
     };
   }
   if(s.t==='end'){
     try{ if(!document.getElementById('plnextlesson')){ const na=[].filter.call(document.querySelectorAll('.navrow a[href]'),function(a){return /بعده/.test(a.textContent)})[0]; const pf=document.getElementById('plfin'); if(na&&pf){ const nx=document.createElement('a'); nx.id='plnextlesson'; nx.className='pl-btn2'; nx.href=na.getAttribute('href'); nx.textContent='الدرس التالي ←'; nx.style.cssText='display:block;text-align:center;margin-top:10px;text-decoration:none'; pf.parentNode.insertBefore(nx,pf.nextSibling); } } }catch(e){}
+    try{ fetch('../assets/lessonexam.json').then(r=>r.ok?r.json():null).then(j=>{ const id=j&&j[LID]; const f=document.getElementById('plfin'); if(!id||!f||document.getElementById('plexam')) return; const x=document.createElement('a'); x.id='plexam'; x.className='pl-btn2'; x.href='../exams.html#'+encodeURIComponent(id); x.textContent='📝 امتحان الدرس'; x.style.cssText='display:block;text-align:center;margin-top:10px;text-decoration:none'; f.parentNode.insertBefore(x,f.nextSibling); }).catch(()=>{}); }catch(e){}
     document.getElementById('plrest').onclick=()=>{ unlocked=true; sfx('click'); idx=0; gained=0; missed=[]; reviewed=false; PERM={}; render(); scrollTo(0,0); };
     document.getElementById('plfin').onclick=()=>{ sfx('done'); const q=st(); if(!q.done[LID]){ q.done[LID]=Date.now(); q.xp+=20; save(q); xp(20,'🎉'); } else sv(q); const b=document.getElementById('plfin'); b.textContent='✅ الدرس متكمل'; b.disabled=true; confetti(); };
     if(st().done[LID]){ const b=document.getElementById('plfin'); b.textContent='✅ الدرس متكمل'; b.disabled=true; }
@@ -309,8 +333,8 @@ render();
 (function(){ if(!('caches' in window)) return; const head=document.getElementById('lhead'); if(!head) return;
   const SITE=({'poetry-journey':'poetry-offline','learn-tefl':'tefl-offline','tefl-practical':'tefl2-offline'})[location.pathname.split('/')[1]]||'poetry-offline'
   const CN=SITE;
-  const urls=()=>{ const u=[location.pathname]; const pdf=M.pdf&&M.pdf[LID]; if(pdf) u.push(new URL('../pdf/'+pdf,location.href).pathname);
-    S.forEach(x=>{ if(x.a&&M.audio&&M.audio[x.a]&&!/^data:/.test(M.audio[x.a])) u.push(new URL('../audio/'+M.audio[x.a],location.href).pathname); });
+  const urls=()=>{ const u=[location.pathname]; const pdf=M.pdf&&M.pdf[LID]; if(pdf) u.push(new URL('/poetry-journey-pdf/pdf/'+pdf,location.href).pathname);
+    S.forEach(x=>{ if(x.a&&M.audio&&M.audio[x.a]&&!/^data:/.test(M.audio[x.a])) u.push(/^\//.test(M.audio[x.a])?M.audio[x.a]:new URL('../audio/'+M.audio[x.a],location.href).pathname); });
     return Array.from(new Set(u)); };
   const b=document.createElement('button'); b.className='pdf-link'; b.style.cssText='cursor:pointer;font-family:inherit;font-size:inherit;margin-inline-start:8px'; head.appendChild(b);
   const fmt=n=>(n/1048576).toFixed(1)+' MB';
@@ -346,7 +370,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* pronunciation tab for verb lessons: UK|US toggle, per-lesson (all 5) and per-verb clips; clip ids L01-all5-uk, L01V1-f0-uk (looked up in AUDIO_MANIFEST.audio); 'soon' state until the clip exists */
 (function(){try{var id=window.LESSON_ID||'';var m=/^verb-(\d+)$/.exec(id);if(!m||!window.STEPS)return;var n=('0'+parseInt(m[1],10)).slice(-2);var K='poetry-pron-acc';var acc=localStorage.getItem(K)||'uk';
-function go(){var p=document.getElementById('player');if(!p||document.getElementById('pron'))return;var M=window.AUDIO_MANIFEST||{audio:{}};var A=M.audio||{};
+function go(){var p=document.getElementById('player');if(!p||document.getElementById('pron'))return;var M=window.AUDIO_MANIFEST||{audio:{}};var A=M.audio||{};if(window.STEPS.some(function(x){return x.a&&A[x.a]}))return;
 var verbs=window.STEPS.filter(function(s){return s.t==='section'&&/الفعل/.test(s.h||'')}).map(function(s){return (s.h||'').replace(/<[^>]+>/g,'').replace('الفعل','').trim()});
 var d=document.createElement('details');d.id='pron';d.style.cssText='margin:12px 0;padding:12px 14px;border:2px solid #e4e0f2;border-radius:16px;background:#fff';
 var au=new Audio();
