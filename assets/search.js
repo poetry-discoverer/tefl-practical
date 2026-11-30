@@ -2,7 +2,7 @@
 var sc=document.currentScript||document.querySelector('script[src*="search.js"]');var base=sc.src.replace(/search\.js.*$/,'');
 var root=base.replace(/assets\/$/,'');
 function norm(s){s=String(s||'').toLowerCase().replace(/[\u064b-\u0652\u0670\u0640]/g,'');return s.replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')}
-var NAMES={poetry:'الشعر',myth:'الأساطير',history:'تاريخ الشعر',intensive:'النقد',analysis:'تحليل القصائد',grammar:'القواعد',tefl:'TEFL'};
+var NAMES={poetry:'الشعر',myth:'الأساطير',history:'تاريخ الشعر',intensive:'النقد',analysis:'تحليل القصائد',grammar:'القواعد',tefl:'TeacherRecord',tefl2:'TEFL Practical'};
 var DATA=null,loading=false;
 function load(cb){if(DATA)return cb();if(loading)return;loading=true;var s=document.createElement('script');s.src=base+'search-index.js';s.onload=function(){DATA=window.SEARCH_INDEX;DATA.L.forEach(function(l){l.nt=norm(l.t);l.nh=norm(l.h.join(' '));l.nb=norm(l.b)});DATA.G.forEach(function(g){g.n=norm(g.t+' '+g.a+' '+g.d)});cb()};s.onerror=function(){loading=false;box.innerHTML='<p class="sr-empty">البحث محتاج إنترنت أول مرة.</p>'};document.head.appendChild(s)}
 function toks(q){return norm(q).split(/[^a-z0-9\u0600-\u06ff]+/).filter(function(w){return w.length>1}).map(function(w){return w.length>3&&w.indexOf('ال')===0?w.slice(2):w})}

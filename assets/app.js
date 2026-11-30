@@ -1028,7 +1028,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v10-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui.css?v=15';
+    l.href = B + 'ui.css?v=16';
     document.head.appendChild(l);
   }
 
@@ -1258,7 +1258,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui.css?v=15';
+    l.href = B + 'ui.css?v=16';
     document.head.appendChild(l);
   }
 
@@ -1452,5 +1452,11 @@ var st=document.createElement('style'); st.textContent='.bi-dup{display:none!imp
 var d=document.createElement('details');d.id='azg';d.open=true;var n=S.filter(function(x){return x.t!=='end'}).length;d.innerHTML='<summary>🔢 روح لأي كارت ('+n+')</summary><div class="azs"></div>';var g=d.querySelector('.azs');
 S.forEach(function(x,i){if(x.t==='end')return;var b=document.createElement('button');b.type='button';b.textContent=i+1;b.dataset.i=i;if(x.t==='mc'||x.t==='tf')b.className='q';else if(x.t==='section')b.className='sec';b.onclick=function(){location.hash='#s='+i;location.reload()};g.appendChild(b)});
 r.parentNode.insertBefore(d,r);return true}
-function cur(){var m=document.querySelector('#plmeta .pm-n');var P=window.__parts||[[0,(window.STEPS||[]).length]];if(!m)return;var x=(m.textContent.match(/(\d+)\s+\S+\s+(\d+)/)||[]);if(!x[1])return;var X=+x[1],N=+x[2],st=0;for(var k=0;k<P.length;k++){if(P[k][1]-P[k][0]===N){st=P[k][0];break}}var i=st+X-1;var a=document.querySelector('#azg .cur');if(a&&+a.dataset.i===i)return;if(a)a.classList.remove('cur');var b=document.querySelector('#azg button[data-i="'+i+'"]');if(b){b.classList.add('cur');var c=b.parentNode;c.scrollLeft=b.offsetLeft-c.clientWidth/2}}
+function cur(){var m=document.querySelector('#plmeta .pm-n');var P=window.__parts||[[0,(window.STEPS||[]).length]];if(!m)return;var x=(m.textContent.match(/(\d+)\s+\S+\s+(\d+)/)||[]);if(!x[1])return;var X=+x[1],N=+x[2],st=0;for(var k=0;k<P.length;k++){var _sg=(window.STEPS||[]).slice(P[k][0],P[k][1]);var _n2=_sg.filter(function(x){return x.t!=='end'}).length;if(P[k][1]-P[k][0]===N||_n2===N){st=P[k][0];break}}var i=st+X-1;var a=document.querySelector('#azg .cur');if(a&&+a.dataset.i===i)return;if(a)a.classList.remove('cur');var b=document.querySelector('#azg button[data-i="'+i+'"]');if(b){b.classList.add('cur');var c=b.parentNode;c.scrollLeft=b.offsetLeft-c.clientWidth/2}}
 var t=setInterval(function(){ready();cur()},300)})();}
+
+/* bilingual display helpers (display-only; data untouched): split "EN | AR" options and "EN<br>AR" questions only when unambiguous */
+(function(){var AR=/[\u0600-\u06ff]/,tx=function(s){return String(s).replace(/<[^>]*>/g,'')};
+window.biO=function(o){if(typeof o!=='string')return o;var p=o.split(' | ');if(p.length!==2)return o;var a=p[0].trim(),b=p[1].trim();if(!a||!b||AR.test(tx(a))||!AR.test(tx(b)))return o;return '<span class="bi-oe" dir="ltr">'+a+'</span> <span class="bi-oa">'+b+'</span>'};
+window.biQ=function(q){if(typeof q!=='string')return q;var p=q.split('<br>');if(p.length!==2)return q;var a=p[0].trim(),b=p[1].trim();if(!a||!b||AR.test(tx(a))||!AR.test(tx(b)))return q;return '<div class="bi-qe" dir="ltr">'+a+'</div> <div class="bi-qa">'+b+'</div>'};
+})();

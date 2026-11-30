@@ -175,8 +175,8 @@ function review(){
     if(o.t==='tf'){ opts=['صح ✅','غلط ❌']; ans=o.ans?0:1; }
     else { const idxs=o.opts.map((_,i)=>i); for(let i=idxs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idxs[i],idxs[j]]=[idxs[j],idxs[i]]; } opts=idxs.map(i=>o.opts[i]); ans=idxs.indexOf(o.ans); idxs0=idxs; }
     let h='<div class="pl-top"><div class="pl-bar"><i style="width:'+Math.round(qi/queue.length*100)+'%"></i></div><div class="pl-count" dir="ltr">'+(qi+1)+' / '+queue.length+'</div></div>';
-    h+='<div class="pl-card" id="plc"><div class="big">🔁</div><h2 style="margin:0 0 6px">مراجعة الأخطاء</h2><div class="pl-hint" style="color:#666;margin-bottom:10px">الأسئلة اللي غلطت فيها، حلّها صح قبل ما تخلّص.</div><div class="pl-q">'+o.q+'</div>';
-    opts.forEach((t,k)=>{ h+='<button class="pl-opt" data-k="'+k+'">'+t+'</button>'; });
+    h+='<div class="pl-card" id="plc"><div class="big">🔁</div><h2 style="margin:0 0 6px">مراجعة الأخطاء</h2><div class="pl-hint" style="color:#666;margin-bottom:10px">الأسئلة اللي غلطت فيها، حلّها صح قبل ما تخلّص.</div><div class="pl-q">'+biQ(o.q)+'</div>';
+    opts.forEach((t,k)=>{ h+='<button class="pl-opt" data-k="'+k+'">'+biO(t)+'</button>'; });
     h+='<div id="plfb"></div></div>';
     root.innerHTML=h;
     root.querySelectorAll('.pl-opt').forEach(b=>b.onclick=()=>{
@@ -184,7 +184,7 @@ function review(){
       if(k===ans){ b.classList.add('right'); sfx('right'); burst(b); const q=st(); const key=LID+':rv:'+S.indexOf(o); if(!q.sx[key]){ q.sx[key]=1; save(q); xp(3); }
         fb.innerHTML='<div class="pl-fb ok">✅ صح! '+(o.why?'<div style="font-size:17px;font-weight:600;margin-top:4px">'+o.why+'</div>':'')+'<button class="pl-next" id="plgo">كمّل</button></div>';
         document.getElementById('plgo').onclick=()=>{ sfx('click'); qi++; one(); scrollTo(0,0); };
-      } else { sfx('wrong'); b.classList.add('wrong'); const oix=(o.t==='tf'?k:idxs0[k]); fb.innerHTML='<div class="pl-fb no">❌ لأ، '+((o.ex&&o.ex[oix])?o.ex[oix]:'جرّب تاني')+'</div>'; setTimeout(()=>{b.classList.remove('wrong');b.style.opacity=.45;b.disabled=true;},420); }
+      } else { sfx('wrong'); b.classList.add('wrong'); const oix=(o.t==='tf'?k:idxs0[k]); fb.innerHTML='<div class="pl-fb no">❌ لأ، '+((o.ex&&o.ex[oix])?o.ex[oix]:'جرّب تاني')+'<div style="font-weight:800;margin-top:6px">جرّب اختيار تاني 👆</div></div>'; setTimeout(()=>{b.classList.remove('wrong');b.style.opacity=.45;b.disabled=true;},420); }
     });
   }
   one(); scrollTo(0,0);
@@ -231,7 +231,7 @@ function bandUI(){ try{ const h=document.getElementById('lhead'); if(!h) return;
   { const N=S.length; if(rl.children.length!==N){ rl.innerHTML=new Array(N+1).join('<i></i>'); } const cur=Math.min(N-1,Math.floor(idx/S.length*N)); [].forEach.call(rl.children,(e,k)=>{ e.className=k<cur?'d':(k===cur?'c':''); }); const ce=rl.children[cur]; if(ce&&ce.scrollIntoView){ try{ rl.scrollLeft=ce.offsetLeft-rl.clientWidth/2+ce.clientWidth/2; }catch(e){} } }
   try{ rl.removeAttribute('aria-hidden'); if(!rl.__wired){ rl.__wired=1; rl.onclick=e=>{ const t=e.target.closest&&e.target.closest('i'); if(!t||t.parentNode!==rl) return; const k=[].indexOf.call(rl.children,t); if(k>=0&&window.__plgo){ unlocked=true; window.__plgo(k); } }; }
     let mt=document.getElementById('plmeta'); if(!mt){ mt=document.createElement('div'); mt.id='plmeta'; mt.innerHTML='<span class="pm-n"></span><button type="button" class="pm-r">\u21ba \u0645\u0646 \u0627\u0644\u0623\u0648\u0644</button>'; rl.insertAdjacentElement('afterend',mt); mt.querySelector('.pm-r').onclick=()=>{ inConfirm('تبدأ الدرس من الأول؟','أيوه، من الأول','لأ',function(){ unlocked=true; sfx('click'); idx=0; gained=0; missed=[]; reviewed=false; PERM={}; render(); scrollTo(0,0); }); }; }
-    const _R2=PARTS[partOf(idx)]; mt.querySelector('.pm-n').textContent='\u0643\u0627\u0631\u062a '+(idx-_R2[0]+1)+' \u0645\u0646 '+(_R2[1]-_R2[0]); }catch(e){}
+    const _R2=PARTS[partOf(idx)]; const _seg=S.slice(_R2[0],_R2[1]); const _N2=_seg.filter(x=>x.t!=='end').length; const _X2=_seg.slice(0,Math.max(0,idx-_R2[0]+1)).filter(x=>x.t!=='end').length; mt.querySelector('.pm-n').textContent='\u0643\u0627\u0631\u062a '+_X2+' \u0645\u0646 '+_N2; }catch(e){}
   const pr=Math.round((idx+1)/S.length*100); ring.style.setProperty('--p',pr+'%'); ring.querySelector('b').textContent=pr+'%';
   const d=document.querySelector('details.accx'); let ch=h.querySelector('.lh-att');
   if(!ch){ if(!d){ if(!window.__bt){ window.__bt=1; setTimeout(()=>{ window.__bt=0; try{ bandUI(); }catch(e){} },700); } return; } ch=document.createElement('button'); ch.type='button'; ch.className='lh-att'; ch.innerHTML='<span class="lh-ic">☰</span> <span>ملحقات الدرس</span>'; ch.setAttribute('aria-label','ملحقات الدرس'); ch.title='ملحقات الدرس'; h.appendChild(ch); d.open=true; ch.onclick=(ev)=>{ ev.stopPropagation(); const dd=document.querySelector('details.accx'); dd.open=true; dd.style.top=(h.getBoundingClientRect().bottom+8)+'px'; dd.classList.toggle('sheet'); ch.setAttribute('aria-expanded',dd.classList.contains('sheet')?'true':'false'); }; document.addEventListener('click',e=>{ const dd=document.querySelector('details.accx'); if(dd&&dd.classList.contains('sheet')&&!dd.contains(e.target)&&!ch.contains(e.target)) dd.classList.remove('sheet'); }); } }catch(e){ window.__e=String(e) } }
@@ -258,9 +258,9 @@ function render0(){
   else if(s.t==='section'){ const _t=s.h.replace(/^(<span class="em">.*?<\/span>\s*)+/,''), _r=/تذكّر واكتب/.test(s.h), _p=_t.replace(/<[^>]+>/g,'').trim(), _q=/^(الكويز|اختبر نفسك|Quiz)/i.test(_p);
     h+='<div class="big">'+(((document.querySelector('.lesson-head .emoji .em')||{}).textContent||'').trim()||'📄')+'</div><div class="pl-sec-kick">'+(_r?'تمرين قصير':(_q?'اختبار سريع':'بداية جزء جديد'))+'</div><h2>'+_t+'</h2><p class="pl-sec-sub">'+(_r?'اقفل الصفحة وفكّر: إيه أهم فكرة في الجزء اللي فات؟ اكتبها في دماغك في سطر واحد، وبعدها شوف الإجابة.':(_q?'كام سؤال سريع يتأكدوا إنك فهمت. خد وقتك.':'الجزء ده بيشرح «'+_p+'» على كروت قصيرة. امشي كارت كارت، وفي الآخر سؤال بيتأكد إنك فهمت.'))+'</p>'+nxt.replace('>التالي<','>'+(_r?'شوف الإجابة':(_q?'يلا نختبر':'يلا نبدأ'))+'<'); }
   else if(s.t==='mc'||s.t==='tf'){
-    h+='<div class="pl-q">'+s.q+'</div>';
+    h+='<div class="pl-q">'+biQ(s.q)+'</div>';
     const P0=permOf(s); const opts=s.t==='tf'?(s.tfo||['صح ✅','غلط ❌']):(P0?P0.map(i=>s.opts[i]):s.opts);
-    opts.forEach((o,k)=>{ h+='<button class="pl-opt" data-k="'+k+'">'+o+'</button>'; });
+    opts.forEach((o,k)=>{ h+='<button class="pl-opt" data-k="'+k+'">'+biO(o)+'</button>'; });
     h+='<div id="plfb"></div>';
   }
   else if(s.t==='recall'){ h+='<div class="pl-q">'+s.q+'</div><div class="pl-hint" style="color:#666;margin-bottom:10px">اكتب إجابتك بإيدك الأول، وبعدين اضغط.</div><textarea class="pl-write" id="plrw" placeholder="اكتب إجابتك هنا… بتتحفظ عندك"></textarea><button class="pl-next" id="plshow" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">اعرض الإجابة النموذجية</button><div id="plfb"></div>'; }
