@@ -1783,3 +1783,8 @@ html body .navrow .btn .em{font-size:12px!important}
 
 /* <=360px: the 3 lesson buttons wrap instead of overlapping */
 @media(max-width:360px){html body .navrow{flex-wrap:nowrap!important;gap:5px!important}html body .navrow .btn,html body .navrow a.btn,html body .navrow a.btn.ghost{white-space:normal!important;text-align:center;line-height:1.2!important;height:auto!important;min-height:46px!important;padding:4px 3px!important;font-size:11.5px!important;overflow:visible!important;flex:1 1 0!important;min-width:0!important;word-break:keep-all;overflow-wrap:anywhere}}
+
+/* standalone bilingual section titles */
+main h2.ct:not(.card h2.ct){display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+main h2.ct:not(.card h2.ct) .ct-ar{flex:1 1 auto;min-width:0}
+main h2.ct:not(.card h2.ct) .ct-en{font-size:.78rem!important;font-weight:800!important;color:#8a85a8!important}

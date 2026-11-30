@@ -1027,7 +1027,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v10-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui.css?v=11';
+    l.href = B + 'ui.css?v=12';
     document.head.appendChild(l);
   }
 
@@ -1257,7 +1257,7 @@ setInterval(function(){try{if(document.visibilityState==='hidden')return;if(busy
     var l = document.createElement('link');
     l.id = 'ui-v11-css';
     l.rel = 'stylesheet';
-    l.href = B + 'ui.css?v=11';
+    l.href = B + 'ui.css?v=12';
     document.head.appendChild(l);
   }
 
