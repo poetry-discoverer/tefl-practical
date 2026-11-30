@@ -1819,3 +1819,12 @@ main.wrap #qz .pl-top.qtop{display:flex!important;position:static!important;visi
 #azg .azs button.q{background:#fff6e0;border-color:#f0dca8}#azg .azs button.sec{background:#efecfb}
 #azg .azs button.cur{background:#35a672;border-color:#35a672;color:#fff;box-shadow:0 0 0 2px rgba(53,166,114,.25)}
 
+
+/* v15 labeled attachments button */
+#lhead .lh-att{width:auto!important;height:34px!important;padding:0 12px!important;gap:6px!important;font-size:13px!important;white-space:nowrap;flex:none;background:#fff!important;color:#44379c!important;border:2px solid #d7d0f5!important;justify-content:center}
+#lhead .lh-att .lh-ic{font-size:17px;line-height:1}
+@media(max-width:430px){html body main.wrap #lhead.lesson-head{height:auto!important;grid-template-columns:auto auto 1fr!important;row-gap:6px;padding:8px 12px 10px!important}
+html body main.wrap #lhead.lesson-head>.emoji,html body main.wrap #lhead.lesson-head>.tags{display:none!important}
+html body main.wrap #lhead.lesson-head>h1{grid-column:1/-1;grid-row:1}
+html body main.wrap #lhead.lesson-head>.lh-att{justify-self:end}}
+@media(max-width:430px){html body main.wrap #lhead.lesson-head>h1{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0}}
