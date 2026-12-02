@@ -1895,3 +1895,17 @@ html body button.lh-att{min-height:44px!important;box-sizing:border-box}
 html body a[href="exam.html"][style],html body a[href="progress.html"][style],html body a[href$="/exam.html"][style]{min-height:44px!important;display:inline-flex!important;align-items:center;box-sizing:border-box}
 html body details>summary{min-height:44px;box-sizing:border-box;display:flex;align-items:center}
 html body input[type=checkbox],html body input[type=radio]{min-width:24px;min-height:24px}
+
+/* a11y pass (Dec 2) */
+:root{--accent:#1f7d52}
+html body a.btn,html body .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.sec.cur,button.cur,.pl-seg.cur,#azg .azs button.cur{background:#1f7d52!important;border-color:#1f7d52!important;color:#fff!important}
+html body .pl-next,html body .pl-nav .pl-next{background:#1f7d52!important}
+main bdi,.card h2.ct .ct-en,h1 .h1-en{color:#5c5784!important}
+.course[data-accent="gold"] .course-h{color:#8d5f10!important}
+html body header.topbar .pill .tgt{color:#fff!important}
+.pl-sec-kick{color:#4a3f9c!important}
+main.wrap a:not(.card):not(.pl-next):not(.btn):not(.pl-btn2){position:relative}
+main.wrap a:not(.card):not(.pl-next):not(.btn):not(.pl-btn2)::after{content:"";position:absolute;inset:-8px -6px}
+main.wrap h2+a, main.wrap h2+a[style]{min-height:44px!important;display:flex!important;align-items:center!important}
+#lhead bdi, .lesson-head bdi{color:#fff!important}
