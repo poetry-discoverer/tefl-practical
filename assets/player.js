@@ -45,7 +45,7 @@ function pendCard(){ stopAudio(); const k=partOf(idx), nx=PARTS[k+1]; const pd0=
 let gained=0, back=false, missed=[], reviewed=false;
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(el){ if(RM||!el) return; const r=el.getBoundingClientRect(); const cols=['#35a672','#6a5ad6','#ffc800','#e5595f','#a98bf0']; for(let i=0;i<16;i++){ const p=document.createElement('i'); p.className='pl-cf'; p.style.left=(r.left+r.width/2)+'px'; p.style.top=(r.top+r.height/2+scrollY)+'px'; p.style.background=cols[i%5]; const a=Math.random()*Math.PI*2, d=50+Math.random()*70; p.style.setProperty('--dx',Math.cos(a)*d+'px'); p.style.setProperty('--dy',(Math.sin(a)*d-30)+'px'); document.body.appendChild(p); setTimeout(()=>p.remove(),1000); } }
-function xp(n,label){ const s=st(); s.xp+=n; gained+=n; sv(s); sfx('xp'); const d=document.createElement('div'); d.className='pl-xp'; d.textContent='+'+n+(label?' '+label:''); document.body.appendChild(d); setTimeout(()=>d.remove(),1150); }
+function xp(n,label){ const s=st(); s.xp+=n; s.les=s.les||{}; s.les[LID]=(s.les[LID]||0)+n; gained+=n; sv(s); sfx('xp'); const d=document.createElement('div'); d.className='pl-xp'; d.textContent='+'+n+(label?' '+label:''); document.body.appendChild(d); setTimeout(()=>d.remove(),1150); }
 function once(k,n,label){ const s=st(); if(s.sx[k]) return; s.sx[k]=1; sv(s); xp(n,label); }
 // ---- sound: shared <audio> element (unlocked by the first tap) + WebAudio sfx
 const A=new Audio(); A.preload='none'; const PRE={};
@@ -159,6 +159,7 @@ function wireAudio(card,id){
 }
 function esc(t){ return t; }
 
+function srSnap(s,id){ try{ const isTF=s.t==='tf'; return {id:id,l:LID,q:s.q,o:(isTF?(s.tfo||['صح ✅','غلط ❌']):(s.opts||[])),a:(isTF?(s.ans?0:1):s.ans),ex:(s.ex||(s.why?[s.why]:null)),type:(isTF?'tf':'mc')}; }catch(e){ return null; } }
 function review(){
   stopAudio(); const queue=missed.slice(); let qi=0;
   function one(){
@@ -260,7 +261,9 @@ function render0(){
   else if(s.t==='write'){ h+='<div class="pl-q">'+s.q+'</div>'+(s.a?'<div id="plmodel"></div>':'')+'<textarea class="pl-write" id="plw" placeholder="اكتب إجابتك هنا… بتتحفظ عندك"></textarea>'+MICBAR+(s.a?'<button class="pl-next" id="plsub" style="background:#6a5ad6;box-shadow:0 6px 0 #5446b8">سلّم إجابتي وقارنها</button><button class="pl-btn2" id="plshowm" style="margin-top:8px">اعرض الإجابة النموذجية</button>':'')+(s.a?'<div id="plhw" style="margin:10px 0;padding:8px 12px;border-radius:12px;background:#eef6fb;color:#35566b;font-weight:700;font-size:15px;text-align:center">✍️ اكتب إجابتك، وبعدين اضغط «اعرض الإجابة النموذجية» تقارن — زر «التالي» بيظهر بعدها</div>':'')+'<div class="pl-nav"'+(s.a?' style="display:none" id="plnavw"':'')+'>'+(idx>0?'<button class="pl-back" aria-label="رجوع">→</button>':'')+'<button class="pl-next" id="plnext">التالي</button></div>'; }
   else if(s.t==='end'){
     const pdf=M.pdf&&M.pdf[LID];
-    h+='<div class="big">🏆</div><h2>برافو! خلصت الدرس</h2><div class="xps">⭐ كسبت '+gained+' نقطة في الدرس ده</div>';
+    const _q2=st(), _lt=(_q2.les||{})[LID], _fin=!!_q2.done[LID];
+    const _pts=(typeof _lt==='number')?Math.max(gained,_lt):(gained||(_fin?null:0));
+    h+='<div class="big">🏆</div><h2>برافو! خلصت الدرس</h2><div class="xps">'+(_pts===null?'✅ الدرس ده متكمل خلاص — نقاطه محسوبة في رصيدك':'⭐ كسبت '+_pts+' نقطة في الدرس ده')+'</div>';
     h+=pdf?'<a class="pl-btn2" href="/poetry-journey-pdf/pdf/'+pdf+'" target="_blank" rel="noopener">📄 حمّل PDF الدرس كامل بالتمارين</a>':'<div class="pl-btn2 off">📄 PDF الدرس كامل بالتمارين — قريبًا</div>';
     if(s.teaser) h+='<div class="pl-text" style="font-size:20px;line-height:1.9;margin:8px 0">'+s.teaser+'</div>';
     h+='<button class="pl-next" id="plfin">أنهي الدرس ✅</button><button class="pl-btn2" id="plrest"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.18em;margin:0 .4em"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>ابدأ الدرس من الأول</button>';
@@ -293,7 +296,7 @@ function render0(){
         burst(b); const pts=tries===0?10:4; if(!q.sx[LID+':'+idx]){ q.sx[LID+':'+idx]=1; save(q); xp(pts, tries===0&&q.combo>=3?'🔥':''); }
         fb.innerHTML='<div class="pl-fb ok">✅ صح! '+(s.why?'<div style="font-size:17px;font-weight:600;margin-top:4px">'+s.why+'</div>':'')+'<button class="pl-next" id="plgo">كمّل</button></div>';
         document.getElementById('plgo').onclick=()=>{ sfx('jump'); go(1); };
-      } else { sfx('wrong'); tries++; if(missed.indexOf(s)<0){ missed.push(s); try{ const _q=st(); _q.sr=_q.sr||{}; const _id=LID+':'+S.indexOf(s); if(!_q.sr[_id]){ _q.sr[_id]={st:0,due:Date.now()}; save(_q); } }catch(e){} } b.classList.add('wrong'); const q=st(); q.combo=0; save(q);
+      } else { sfx('wrong'); tries++; if(missed.indexOf(s)<0){ missed.push(s); try{ const _q=st(); _q.sr=_q.sr||{}; const _id=LID+':'+S.indexOf(s); if(!_q.sr[_id]){ _q.sr[_id]={st:0,due:Date.now(),q:srSnap(s,_id)}; save(_q); } }catch(e){} } b.classList.add('wrong'); const q=st(); q.combo=0; save(q);
         if(s.ex){ done=true; card.querySelectorAll('.pl-opt').forEach(o=>{ o.disabled=true; if(+o.dataset.k===(s.t==='tf'?(s.ans?0:1):dA)) o.classList.add('right'); });
           const ra=(s.t==='tf'?(s.ans?0:1):s.ans); fb.innerHTML='<div class="pl-fb no"><div style="font-weight:800">❌ إجابتك مش صح</div><div style="font-size:17px;margin:6px 0">'+(s.ex[oi(k)]||'')+'</div></div><div class="pl-fb ok"><div style="font-weight:800">✅ الإجابة الصح</div><div style="font-size:17px;margin:6px 0">'+(bareTxt(s.ex[ra])?(s.why||s.ex[ra]||''):s.ex[ra])+'</div><div style="font-size:13px;color:#666">📘 الشرح من إعداد الموقع</div><button class="pl-next" id="plgo">فهمت، كمّل</button></div>';
           document.getElementById('plgo').onclick=()=>{ sfx('jump'); go(1); };
@@ -313,7 +316,7 @@ function render0(){
     try{ if(!document.getElementById('plnextlesson')){ const na=[].filter.call(document.querySelectorAll('.navrow a[href]'),function(a){return /بعده/.test(a.textContent)})[0]; const pf=document.getElementById('plfin'); if(na&&pf){ const nx=document.createElement('a'); nx.id='plnextlesson'; nx.className='pl-btn2'; nx.href=na.getAttribute('href'); nx.textContent='الدرس التالي ←'; nx.style.cssText='display:block;text-align:center;margin-top:10px;text-decoration:none'; pf.parentNode.insertBefore(nx,pf.nextSibling); } } }catch(e){}
     try{ fetch('../assets/lessonexam.json').then(r=>r.ok?r.json():null).then(j=>{ const id=j&&j[LID]; const f=document.getElementById('plfin'); if(!id||!f||document.getElementById('plexam')) return; const x=document.createElement('a'); x.id='plexam'; x.className='pl-btn2'; x.href='../exams.html#'+encodeURIComponent(id); x.textContent='📝 امتحان الدرس'; x.style.cssText='display:block;text-align:center;margin-top:10px;text-decoration:none'; f.parentNode.insertBefore(x,f.nextSibling); }).catch(()=>{}); }catch(e){}
     document.getElementById('plrest').onclick=()=>{ unlocked=true; sfx('click'); idx=0; gained=0; missed=[]; reviewed=false; PERM={}; render(); scrollTo(0,0); };
-    document.getElementById('plfin').onclick=()=>{ sfx('done'); const q=st(); if(!q.done[LID]){ q.done[LID]=Date.now(); q.xp+=20; save(q); xp(20,'🎉'); } else sv(q); const b=document.getElementById('plfin'); b.textContent='✅ الدرس متكمل'; b.disabled=true; confetti(); };
+    document.getElementById('plfin').onclick=()=>{ sfx('done'); const q=st(); if(!q.done[LID]){ q.done[LID]=Date.now(); save(q); xp(20,'🎉'); } else sv(q); const b=document.getElementById('plfin'); b.textContent='✅ الدرس متكمل'; b.disabled=true; confetti(); };
     if(st().done[LID]){ const b=document.getElementById('plfin'); b.textContent='✅ الدرس متكمل'; b.disabled=true; }
     else { try{confetti()}catch(e){} setTimeout(()=>sfx('done'),50); }
   }

@@ -8,8 +8,9 @@ const EXAMS=window.EXAMS||[]; EXAMS.forEach(e=>(e.items||[]).forEach(b=>{ byId[b
 function S(){ const s=state(); s.sr=s.sr||{}; s.exams=s.exams||{}; return s; }
 function sv(s){ save(s); if(window.refreshHeader) refreshHeader(); }
 function addXp(n){ const s=S(); s.xp+=n; sv(s); }
-function srMiss(id){ const s=S(); s.sr[id]={st:0,due:Date.now()}; sv(s); }
-function srRight(id){ const s=S(), r=s.sr[id]; if(!r) return; if(r.st===0){ s.sr[id]={st:1,due:Date.now()+7*DAY}; } else { delete s.sr[id]; s.srm=(s.srm||0)+1; } sv(s); }
+function srPack(b){ if(!b||typeof b!=='object') return null; const k=['id','l','lt','q','qh','qs','o','a','ex','exe','exa','type','ms'], o={}; k.forEach(x=>{ if(b[x]!==undefined) o[x]=b[x]; }); return (o.q&&o.o&&o.o.length)?o:null; }
+function srMiss(id,b){ const s=S(), prev=s.sr[id]; const snap=(b&&typeof b==='object')?srPack(b):(prev&&prev.q?prev.q:null); s.sr[id]={st:0,due:Date.now()}; if(snap) s.sr[id].q=snap; sv(s); }
+function srRight(id){ const s=S(), r=s.sr[id]; if(!r) return; const q=r.q; if(r.st===0){ s.sr[id]={st:1,due:Date.now()+7*DAY}; if(q) s.sr[id].q=q; } else { delete s.sr[id]; s.srm=(s.srm||0)+1; } sv(s); }
 function shuf(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function prep(b){ const ms=Array.isArray(b.a); const ix=shuf(b.o.map((_,i)=>i)); if(b.o.length===2||b.type==='tf') ix.sort((x,y)=>x-y); return {b, ix, ms, a:ms?b.a.map(x=>ix.indexOf(x)).sort((x,y)=>x-y):ix.indexOf(b.a)}; }
 function el(h){ if(!root) return; root.innerHTML=h; window.scrollTo(0,0); }
@@ -40,10 +41,10 @@ function session(list,mode,onEnd){
   const Q=list.map(prep); const N0=Q.length; let i=0, right=0, wrong=0;
   function show(){ if(i>=Q.length){ return onEnd({right,wrong,total:N0}); }
     const p=Q[i]; el(qHtml(p,Math.min(i+1,N0),N0,p.b.lt)); p.tries=p.tries||0;
-    if(p.ms){ return askMs(p,ok=>{ if(ok){ if(!p.tries) right++; snd.right(); addXp(mode==='review'?5:(p.tries?0:2)); srRight(p.b.id); } else { wrong++; snd.wrong(); srMiss(p.b.id); if(p.tries<3){ p.tries++; Q.push(p); } } document.getElementById('qgo').onclick=()=>{ i++; show(); }; }); }
+    if(p.ms){ return askMs(p,ok=>{ if(ok){ if(!p.tries) right++; snd.right(); addXp(mode==='review'?5:(p.tries?0:2)); srRight(p.b.id); } else { wrong++; snd.wrong(); srMiss(p.b.id,p.b); if(p.tries<3){ p.tries++; Q.push(p); } } document.getElementById('qgo').onclick=()=>{ i++; show(); }; }); }
     let done=false; root.querySelectorAll('.pl-opt').forEach(o=>o.onclick=()=>{ if(done) return; done=true; const k=+o.dataset.k, ok=k===p.a;
       root.querySelectorAll('.pl-opt').forEach(x=>{ x.disabled=true; if(+x.dataset.k===p.a) x.classList.add('right'); }); if(!ok) o.classList.add('wrong');
-      if(ok){ if(!p.tries) right++; snd.right(); addXp(mode==='review'?5:(p.tries?0:2)); srRight(p.b.id); } else { wrong++; snd.wrong(); srMiss(p.b.id); if(p.tries<3){ p.tries++; Q.push(p); } }
+      if(ok){ if(!p.tries) right++; snd.right(); addXp(mode==='review'?5:(p.tries?0:2)); srRight(p.b.id); } else { wrong++; snd.wrong(); srMiss(p.b.id,p.b); if(p.tries<3){ p.tries++; Q.push(p); } }
       document.getElementById('qfb').innerHTML=fbHtml(p,k,ok); document.getElementById('qgo').onclick=()=>{ i++; show(); }; }); }
   show(); }
 // ---- timed mock exam
@@ -54,7 +55,7 @@ function exam(set,pool,full){ const n=full?pool.length:Math.min(20,pool.length),
     const pv=document.getElementById('qprev'); if(pv) pv.onclick=()=>{ i--; show(); }; const nx=document.getElementById('qnx'); if(nx) nx.onclick=()=>{ i++; show(); };
     const fi=document.getElementById('qfin'); if(fi) fi.onclick=()=>{ const un=ans.filter(x=>x<0).length; if(un){ inConfirm('فيه '+un+' سؤال من غير إجابة. تسلّم برضه؟','سلّم برضه','ارجع للأسئلة',finish); return; } inConfirm('تسلّم الامتحان دلوقتي؟ مش هتقدر تغيّر إجاباتك بعدها.','سلّم','ارجع للأسئلة',finish); }; }
   function finish(){ clearInterval(tm); const used=secs-left; let ok=0; const bad=[];
-    Q.forEach((p,j)=>{ if(ans[j]===p.a) ok++; else { bad.push([p,ans[j]]); srMiss(p.b.id); } });
+    Q.forEach((p,j)=>{ if(ans[j]===p.a) ok++; else { bad.push([p,ans[j]]); srMiss(p.b.id,p.b); } });
     const pct=Math.round(ok/n*100), s=S(); const r=s.exams[set]||{best:0,n:0,last:null,hist:[]}; r.n++; r.last=pct; r.best=Math.max(r.best,pct); r.hist=(r.hist||[]).concat([{t:Date.now(),pct,ok,n,used}]).slice(-20); s.exams[set]=r; s.xp+=20; window.__lastPct=pct; sv(s);
     const msg=pct>=85?'ممتاز! 🎉':pct>=60?'كويس، كمّل 💪':'محتاج مراجعة، والأسئلة الغلط هتيجيلك في «المراجعة» 📚';
     el('<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(pct>=60?'#35a672':'#e5595f')+'">'+pct+'%</div><h2>'+ok+' من '+n+' · '+fmt(used)+' دقيقة</h2><p>'+msg+'</p><div class="qstats"><span>أفضل نتيجة <b dir="ltr">'+r.best+'%</b></span><span>المحاولات <b>'+r.n+'</b></span><span><b dir="ltr">+'+(ok*2)+'</b> نقطة</span></div></div>'+
@@ -94,7 +95,7 @@ function fixedExam(e){ const n=e.items.length, secs=(e.minutes||Math.ceil(n*0.75
     const pv=document.getElementById('qprev'); if(pv) pv.onclick=()=>{ i--; show(); }; const nx=document.getElementById('qnx'); if(nx) nx.onclick=()=>{ i++; show(); };
     const fi=document.getElementById('qfin'); if(fi) fi.onclick=()=>{ const un=ans.filter(x=>x<0).length; if(un){ inConfirm('فيه '+un+' سؤال من غير إجابة. تسلّم برضه؟','سلّم برضه','ارجع للأسئلة',finish); return; } inConfirm('تسلّم الامتحان دلوقتي؟ مش هتقدر تغيّر إجاباتك بعدها.','سلّم','ارجع للأسئلة',finish); }; }
   function finish(){ clearInterval(tm); const used=secs-left; let ok=0; const bad=[];
-    Q.forEach((p,j)=>{ if(ans[j]===p.a) ok++; else { bad.push([p,ans[j]]); srMiss(p.b.id); } });
+    Q.forEach((p,j)=>{ if(ans[j]===p.a) ok++; else { bad.push([p,ans[j]]); srMiss(p.b.id,p.b); } });
     const pct=Math.round(ok/n*100), s=S(); const r=s.exams[e.id]||{best:0,n:0,last:null,hist:[]}; r.n++; r.last=pct; r.best=Math.max(r.best,pct); r.hist=(r.hist||[]).concat([{t:Date.now(),pct,ok,n,used}]).slice(-20); s.exams[e.id]=r; s.xp+=20; window.__lastPct=pct; sv(s);
     const passed=pct>=pass;
     el('<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(passed?'#35a672':'#e5595f')+'">'+pct+'%</div><h2>'+(passed?'نجحت 🎉':'لسه محتاج مراجعة 📚')+'</h2><p>'+ok+' من '+n+' · '+fmt(used)+' دقيقة · حد النجاح '+pass+'%</p><div class="qstats"><span>أفضل نتيجة <b dir="ltr">'+r.best+'%</b></span><span>المحاولات <b>'+r.n+'</b></span><span><b dir="ltr">+'+(ok*2)+'</b> نقطة</span></div></div>'+
@@ -104,10 +105,17 @@ function fixedExam(e){ const n=e.items.length, secs=(e.minutes||Math.ceil(n*0.75
   tm=setInterval(()=>{ left--; const t=document.getElementById('qt'); if(t) t.textContent=fmt(Math.max(left,0)); if(left<=0){ clearInterval(tm); inToast('⏱ انتهى الوقت'); finish(); } },1000);
   show(); }
 // ---- spaced review
-function due(){ const s=S(), t=Date.now(); return Object.keys(s.sr).filter(id=>byId[id]&&s.sr[id].due<=t).map(id=>byId[id]); }
-function reviewHome(){ const s=S(), d=due(), all=Object.keys(s.sr).filter(id=>byId[id]); const later=all.length-d.length; const nxt=all.filter(id=>s.sr[id].due>Date.now()).map(id=>s.sr[id].due).sort()[0];
-  let h='<div class="lesson-head"><div class="emoji"><span class="em">📚</span></div><h1>المراجعة<span class="h1-en" dir="ltr">Review</span></h1><p style="color:var(--ink-soft)">أي سؤال تغلط فيه بيتحط هنا فوراً، وبيتكرر لحد ما تجاوبه صح. بعد كده بيرجعلك بعد أسبوع، لحد ما تثبت معلومتها.</p></div>';
-  h+='<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(d.length?'#ff9600':'#35a672')+'">'+d.length+'</div><h2>'+(d.length?'سؤال جاهز للمراجعة دلوقتي':'مفيش مراجعة مستحقة دلوقتي ✅')+'</h2><p style="color:#666">'+(later?later+' سؤال تاني مستني موعده'+(nxt?' (أقرب واحد: '+new Date(nxt).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'})+')':''):'')+'</p><p style="color:#666">ثبّتّ حتى الآن: '+(s.srm||0)+' سؤال</p>'+(d.length?'<button class="pl-next" id="qgo0">ابدأ المراجعة</button>':'<a class="pl-next" href="exam.html" style="display:block;text-decoration:none">تدريب على الأسئلة</a>')+'</div>';
+function srEntry(id){ const s=S(), r=s.sr[id]; if(!r) return null; if(r.q&&r.q.q&&r.q.o&&r.q.o.length) return r.q; return byId[id]||null; }
+function dueList(){ const s=S(), t=Date.now(), items=[], later=[], dead=[];
+  Object.keys(s.sr).forEach(id=>{ const q=srEntry(id); if(!q){ dead.push(id); return; } if((s.sr[id].due||0)<=t) items.push(q); else later.push(s.sr[id].due); });
+  later.sort((a,b)=>a-b); return {items:items,later:later,dead:dead,s:s}; }
+function due(){ return dueList().items; }
+function reviewHome(){ const D=dueList(), s=D.s, d=D.items, laterN=D.later.length, nxt=D.later[0];
+  if(D.dead.length){ D.dead.forEach(id=>{ delete s.sr[id]; }); s.srNote=D.dead.length; sv(s); }
+  const note=s.srNote||0; if(note){ delete s.srNote; sv(s); }
+  let h='<div class="lesson-head"><div class="emoji"><span class="em">📚</span></div><h1>المراجعة<span class="h1-en" dir="ltr">Review</span></h1><p style="color:var(--ink-soft)">أي سؤال تغلط فيه في الدرس أو التدريب بيتحط هنا فوراً. وغلطة الامتحان بتتحط لما تسلّم. بعد كده بيرجعلك بعد أسبوع، لحد ما تثبت معلومتها.</p></div>';
+  if(note) h+='<p style="color:#b30000;font-weight:800;margin:10px 0">شيلنا '+note+' سؤال قديم من المراجعة، لأن الدرس بتاعه اتغيّر بعد ما السؤال اتسجل ومابقاش ينفع يتعرض.</p>';
+  h+='<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(d.length?'#ff9600':'#35a672')+'">'+d.length+'</div><h2>'+(d.length?'سؤال جاهز للمراجعة دلوقتي':'مفيش مراجعة مستحقة دلوقتي ✅')+'</h2><p style="color:#666">'+(laterN?laterN+' سؤال تاني مستني موعده'+(nxt?' (أقرب واحد: '+new Date(nxt).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'})+')':''):'')+'</p><p style="color:#666">ثبّتّ حتى الآن: '+(s.srm||0)+' سؤال</p>'+(d.length?'<button class="pl-next" id="qgo0">ابدأ المراجعة</button>':'<a class="pl-next" href="exam.html" style="display:block;text-decoration:none">تدريب على الأسئلة</a>')+'</div>';
   el(h); const g=document.getElementById('qgo0'); if(g) g.onclick=()=>session(shuf(d),'review',r=>{ el('<div class="plan-card" style="text-align:center"><div style="font-size:56px">🌟</div><h2>خلصت المراجعة: '+r.right+' من '+r.total+'</h2><p style="color:#666">اللي غلطت فيه هتلاقيه في المراجعة فوراً، واللي صح هيرجعلك بعد أسبوع.</p></div><a class="pl-next" href="review.html" style="text-align:center;text-decoration:none">تمام</a>'); }); }
 
 // ---- module mode: exam.html?m=<module id>&k=p (practice) | t (module test) | e (module exam)
@@ -127,7 +135,7 @@ function modTest(sets,key,back){ const E=sets[Math.floor(Math.random()*sets.leng
     root.querySelectorAll('.pl-opt').forEach(o=>{ const k=+o.dataset.k, on=p.ms?ans[i].indexOf(k)>-1:ans[i]===k; if(on) o.classList.add(p.ms?'sel':'right'); o.onclick=()=>{ if(p.ms){ const s=new Set(ans[i]); if(s.has(k)) s.delete(k); else s.add(k); ans[i]=[...s].sort((x,y)=>x-y); o.classList.toggle('sel',s.has(k)); } else { ans[i]=k; root.querySelectorAll('.pl-opt').forEach(x=>x.classList.toggle('right',+x.dataset.k===k)); } }; });
     const pv=document.getElementById('qprev'); if(pv) pv.onclick=()=>{ i--; show(); }; const nx=document.getElementById('qnx'); if(nx) nx.onclick=()=>{ i++; show(); };
     const fi=document.getElementById('qfin'); if(fi) fi.onclick=()=>{ const un=ans.filter(x=>Array.isArray(x)?!x.length:x<0).length; if(un){ inConfirm('فيه '+un+' سؤال من غير إجابة. تسلّم برضه؟','سلّم برضه','ارجع للأسئلة',finish); return; } inConfirm('تسلّم الامتحان دلوقتي؟ مش هتقدر تغيّر إجاباتك بعدها.','سلّم','ارجع للأسئلة',finish); }; }
-  function finish(){ let ok=0; const bad=[]; Q.forEach((p,j)=>{ const g=p.ms?sameSet(ans[j],p.a):ans[j]===p.a; if(g) ok++; else { bad.push([p,p.ms?ans[j]:(ans[j]>=0?[ans[j]]:[])]); srMiss(p.b.id); } });
+  function finish(){ let ok=0; const bad=[]; Q.forEach((p,j)=>{ const g=p.ms?sameSet(ans[j],p.a):ans[j]===p.a; if(g) ok++; else { bad.push([p,p.ms?ans[j]:(ans[j]>=0?[ans[j]]:[])]); srMiss(p.b.id,p.b); } });
     const pct=Math.round(ok/n*100), s=S(), r=s.exams[key]||{best:0,n:0,last:null,hist:[]}; r.n++; r.last=pct; r.best=Math.max(r.best,pct); r.hist=(r.hist||[]).concat([{t:Date.now(),pct,ok,n}]).slice(-20); s.exams[key]=r; s.xp+=20; window.__lastPct=pct; sv(s); const passed=pct>=pass;
     el('<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(passed?'#35a672':'#e5595f')+'">'+pct+'%</div><h2>'+(passed?'نجحت 🎉':'لسه محتاج مراجعة 📚')+'</h2><p>'+ok+' من '+n+' · حد النجاح '+pass+'%</p><div class="qstats"><span>أفضل نتيجة <b dir="ltr">'+r.best+'%</b></span><span>المحاولات <b>'+r.n+'</b></span><span><b dir="ltr">+'+(ok*2)+'</b> نقطة</span></div></div>'+
       (bad.length?'<h3 style="margin:18px 0 8px">الأسئلة اللي غلطت فيها (وبتتحط في «المراجعة»):</h3>'+bad.map(([p,sl])=>'<div class="plan-card" style="margin-bottom:12px"><div style="font-size:20px;font-weight:800;margin-bottom:8px">'+qLayers(p.b)+'</div>'+(sl.length?'':'<div style="color:#b30000;font-weight:800">من غير إجابة</div>')+optReview(p,sl)+(p.b.l?'<a href="lessons/'+p.b.l+'.html" style="font-weight:900;color:#44379c">راجع الدرس</a>':'')+'</div>').join(''):'<p style="text-align:center;font-weight:800">كل إجاباتك صح! 🌟</p>')+
